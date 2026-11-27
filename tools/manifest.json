@@ -175,7 +175,7 @@
       "dir": "plugins/stats-black-box",
       "repo": "punktfunk-plugin-stats-black-box",
       "branch": "main",
-      "sha": null,
+      "sha": "177a4a1ce30a7e9e41dcb85b775478ec0ce8133e",
       "tag": null
     },
     {
