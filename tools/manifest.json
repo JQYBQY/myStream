@@ -119,7 +119,7 @@
       "dir": "plugins/libretro",
       "repo": "punktfunk-plugin-libretro",
       "branch": "main",
-      "sha": null,
+      "sha": "bbaa9579327a26d4f5f9b2118e13a1545d7aa7fc",
       "tag": null
     },
     {
