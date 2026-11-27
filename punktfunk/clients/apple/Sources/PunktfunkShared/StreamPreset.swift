@@ -148,6 +148,7 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
     public var vsync: Bool?
     public var allowVRR: Bool?
     public var modifierLayout: String?
+    public var swapCmdCtrl: Bool?
     /// Overlay keys a newer build wrote and this one doesn't model — carried through a
     /// load→save round-trip untouched.
     public var extra: [String: JSONValue] = [:]
@@ -200,6 +201,7 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
         case vsync
         case allowVRR = "allow_vrr"
         case modifierLayout = "modifier_layout"
+        case swapCmdCtrl = "swap_cmd_ctrl"
     }
 
     public init(from decoder: Decoder) throws {
@@ -245,6 +247,7 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
         vsync = bool(.vsync)
         allowVRR = bool(.allowVRR)
         modifierLayout = str(.modifierLayout)
+        swapCmdCtrl = bool(.swapCmdCtrl)
         let known = Set(Key.allCases.map(\.rawValue))
         for key in c.allKeys where !known.contains(key.stringValue) {
             extra[key.stringValue] = try c.decode(JSONValue.self, forKey: key)
@@ -294,6 +297,7 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
         try c.encodeIfPresent(vsync, forKey: AnyKey(Key.vsync.rawValue))
         try c.encodeIfPresent(allowVRR, forKey: AnyKey(Key.allowVRR.rawValue))
         try c.encodeIfPresent(modifierLayout, forKey: AnyKey(Key.modifierLayout.rawValue))
+        try c.encodeIfPresent(swapCmdCtrl, forKey: AnyKey(Key.swapCmdCtrl.rawValue))
         let known = Set(Key.allCases.map(\.rawValue))
         for (key, value) in extra where !known.contains(key) {
             try c.encode(value, forKey: AnyKey(key))
@@ -356,6 +360,7 @@ public enum OverlayField {
         case "vsync": overlay.vsync = nil
         case "allow_vrr": overlay.allowVRR = nil
         case "modifier_layout": overlay.modifierLayout = nil
+        case "swap_cmd_ctrl": overlay.swapCmdCtrl = nil
         default: return false
         }
         return true
@@ -403,6 +408,7 @@ public enum OverlayField {
         case "vsync": return o.vsync != nil
         case "allow_vrr": return o.allowVRR != nil
         case "modifier_layout": return o.modifierLayout != nil
+        case "swap_cmd_ctrl": return o.swapCmdCtrl != nil
         default: return false
         }
     }

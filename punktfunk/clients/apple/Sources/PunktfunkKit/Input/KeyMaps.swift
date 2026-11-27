@@ -32,6 +32,25 @@ extension InputCapture {
         default: return vk
         }
     }
+
+    /// Swap the FORWARDED Command and Control modifiers, per side, for hosts whose muscle memory
+    /// runs the other way — the physical ⌘ sends the host's Control and the physical ⌃ sends the
+    /// host's Super/Win:
+    ///   L Command 0x5B ↔ L Control 0xA2   ·   R Command 0x5C ↔ R Control 0xA3.
+    /// Like `applyModifierLayout`, it's applied ONLY at the send boundary (`InputCapture.emitKey`),
+    /// so press/release bookkeeping and client-local ⌘ shortcuts stay on the physical keys, and
+    /// the swap is its own inverse (no stuck modifiers). Runs BEFORE the layout remap, so the
+    /// physical-key swap wins over the location-based layout.
+    nonisolated static func swapCmdCtrlVKs(_ vk: UInt32, on: Bool) -> UInt32 {
+        guard on else { return vk }
+        switch vk {
+        case 0x5B: return 0xA2 // L Command → L Control (VK_LWIN → VK_LCONTROL)
+        case 0x5C: return 0xA3 // R Command → R Control (VK_RWIN → VK_RCONTROL)
+        case 0xA2: return 0x5B // L Control → L Command (VK_LCONTROL → VK_LWIN)
+        case 0xA3: return 0x5C // R Control → R Command (VK_RCONTROL → VK_RWIN)
+        default: return vk
+        }
+    }
     /// HID usage (GCKeyCode raw) → Windows VK (the host maps VK → evdev; every VK emitted
     /// here exists in pf-inject's inject/keymap.rs::vk_to_evdev — extend the two together).
     nonisolated static let hidToVK: [Int: UInt32] = {

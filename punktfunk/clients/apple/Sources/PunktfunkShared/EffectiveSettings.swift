@@ -72,6 +72,7 @@ public struct EffectiveSettings: Equatable, Sendable {
     public var vsync = SettingDefault.vsync
     public var allowVRR = SettingDefault.allowVRR
     public var modifierLayout = SettingDefault.modifierLayout
+    public var swapCmdCtrl = SettingDefault.swapCmdCtrl
     // Tier G — this device's endpoints and hardware. Session-consumed, so they ride along, but
     // never presetable: a preset is about how a host is streamed, not about which speaker this
     // Mac uses.
@@ -142,6 +143,7 @@ public struct EffectiveSettings: Equatable, Sendable {
         vsync = bool(DefaultsKey.vsync, vsync)
         allowVRR = bool(DefaultsKey.allowVRR, allowVRR)
         modifierLayout = str(DefaultsKey.modifierLayout, modifierLayout)
+        swapCmdCtrl = bool(DefaultsKey.swapCmdCtrl, swapCmdCtrl)
         speakerUID = str(DefaultsKey.speakerUID, speakerUID)
         micUID = str(DefaultsKey.micUID, micUID)
         micChannel = int(DefaultsKey.micChannel, micChannel)
@@ -225,6 +227,7 @@ public struct EffectiveSettings: Equatable, Sendable {
         if let v = overlay.vsync { s.vsync = v }
         if let v = overlay.allowVRR { s.allowVRR = v }
         if let v = overlay.modifierLayout { s.modifierLayout = v }
+        if let v = overlay.swapCmdCtrl { s.swapCmdCtrl = v }
         return s
     }
 

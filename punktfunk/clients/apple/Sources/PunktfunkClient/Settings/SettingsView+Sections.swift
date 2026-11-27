@@ -1241,6 +1241,9 @@ extension SettingsView {
                     }
                 }
             }
+            described(L10n.applePlayerSwapCmdCtrlHint, field: "swap_cmd_ctrl") {
+                Toggle(L10n.applePlayerSwapCmdCtrl, isOn: scoped(SettingsFields.swapCmdCtrl))
+            }
             described(L10n.playerInvertScrollHint, field: "invert_scroll") {
                 Toggle(L10n.playerInvertScroll, isOn: scoped(SettingsFields.invertScroll))
             }

@@ -214,6 +214,15 @@ public enum DefaultsKey {
     /// Read per key event, from the session's settings, at the wire boundary (`InputCapture`).
     /// Control/Shift never move (same position on both keyboards).
     public static let modifierLayout = "punktfunk.modifierLayout"
+    /// Swap the FORWARDED Command and Control modifiers, per side: a physical ⌘ sends the host
+    /// Control and a physical ⌃ Control sends the host's Super/Win. Off by default. A myStream
+    /// setting for hosts whose muscle memory is inverted (a Windows/Linux host driven from a Mac
+    /// keyboard). Applied at the wire boundary BEFORE the location-based `ModifierLayout`, so the
+    /// swap wins over the layout remap; client-local ⌘ shortcuts are untouched (only what's
+    /// forwarded changes). Read per key event, from the session's settings (`InputCapture`).
+    /// macOS-only today (a hardware keyboard drives the stream there; iOS soft-key text input
+    /// carries no modifiers).
+    public static let swapCmdCtrl = "punktfunk.swapCmdCtrl"
     /// Send system chords to the host while input is captured — the cross-client
     /// `inhibit_shortcuts`, ON by default. On the SDL clients it is SDL's keyboard grab (Alt+Tab,
     /// the Windows key); macOS has no such grab from a plain app, so `InputCapture`'s keyDown
@@ -408,6 +417,7 @@ public enum SettingDefault {
     public static let vsync = false
     public static let allowVRR = true
     public static let modifierLayout = ModifierLayout.mac.rawValue
+    public static let swapCmdCtrl = false
     public static let speakerUID = ""
     public static let micUID = ""
     public static let micChannel = 0
@@ -455,6 +465,7 @@ public enum SettingDefault {
         DefaultsKey.mouseMode, DefaultsKey.invertScroll, DefaultsKey.overlayActions,
         DefaultsKey.shortcuts,
         DefaultsKey.modifierLayout, DefaultsKey.inhibitShortcuts, DefaultsKey.pointerCapture,
+        DefaultsKey.swapCmdCtrl,
         DefaultsKey.touchMode, DefaultsKey.librarySort, DefaultsKey.libraryView,
         DefaultsKey.startIn, DefaultsKey.libraryGroupBy, DefaultsKey.librarySections,
         DefaultsKey.fullscreenWhileStreaming, DefaultsKey.fullscreenAlways,

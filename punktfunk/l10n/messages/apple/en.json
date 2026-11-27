@@ -193,6 +193,8 @@
 	"apple_player_modifier_layout_windows": "Windows (⌘ Alt · ⌥ Super)",
 	"apple_player_modifier_layout_mac_hint": "⌥ sends Alt, ⌘ sends the Windows key.",
 	"apple_player_modifier_layout_windows_hint": "The key beside the space bar sends Alt, the next sends Windows — like a PC keyboard.",
+	"apple_player_swap_cmd_ctrl": "Swap Command and Control",
+	"apple_player_swap_cmd_ctrl_hint": "⌘ sends Control and ⌃ sends the host's Super key, for hosts whose shortcuts run the other way.",
 	"apple_audio_device_unavailable": "Unavailable device",
 	"apple_player_mic_channel": "Microphone channel",
 	"apple_player_mic_channel_hint": "Pick the input your mic is on; Auto sums every channel.",

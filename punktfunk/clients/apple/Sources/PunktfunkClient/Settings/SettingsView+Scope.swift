@@ -128,6 +128,10 @@ enum SettingsFields {
         .init(name: "modifier_layout", key: DefaultsKey.modifierLayout,
               overlay: \.modifierLayout, effective: \.modifierLayout)
     }
+    static var swapCmdCtrl: SettingsField<Bool> {
+        .init(name: "swap_cmd_ctrl", key: DefaultsKey.swapCmdCtrl,
+              overlay: \.swapCmdCtrl, effective: \.swapCmdCtrl)
+    }
     static var gamepadType: SettingsField<Int> {
         .init(name: "gamepad", key: DefaultsKey.gamepadType,
               overlay: \.gamepadType, effective: \.gamepadType)

@@ -122,6 +122,8 @@
 	"apple_player_modifier_layout_windows": "Option of Modifier keys.",
 	"apple_player_modifier_layout_mac_hint": "Caption while Modifier keys is Mac.",
 	"apple_player_modifier_layout_windows_hint": "Caption while Modifier keys is Windows.",
+	"apple_player_swap_cmd_ctrl": "Toggle of Swap Command and Control.",
+	"apple_player_swap_cmd_ctrl_hint": "Caption while Swap Command and Control is shown. macOS only.",
 	"apple_audio_device_unavailable": "Mac Speaker or Microphone option for a saved device that is gone.",
 	"apple_player_mic_channel": "Mac, multi-channel audio interfaces only.",
 	"apple_player_mic_channel_hint": "Auto is the first option of this row.",

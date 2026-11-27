@@ -528,9 +528,12 @@ public final class InputCapture {
     /// active location-based modifier layout is applied in exactly one place while all internal
     /// press/release bookkeeping (`pressedVKs`, `cmdKeysDown`, `resolveModifier`'s `isDown`) stays on
     /// the physical VK. The layout is the session's. Non-modifier VKs pass through untouched.
+    /// The myStream Command↔Control swap runs FIRST (it remaps the physical keys), so it wins
+    /// over the layout remap.
     private func emitKey(_ vk: UInt32, down: Bool) {
         let layout = ModifierLayout(rawValue: connection.settings.modifierLayout) ?? .mac
-        connection.send(.key(Self.applyModifierLayout(vk, layout), down: down))
+        let swapped = Self.swapCmdCtrlVKs(vk, on: connection.settings.swapCmdCtrl)
+        connection.send(.key(Self.applyModifierLayout(swapped, layout), down: down))
         if !down, !Self.modifierKeyVKs.contains(vk) { onKeyLifted?() }
     }
 
