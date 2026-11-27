@@ -1,0 +1,50 @@
+{
+	"name": "@unom/style",
+	"version": "0.5.0",
+	"description": "The official unom-style library",
+	"type": "module",
+	"files": [
+		"dist",
+		"static"
+	],
+	"types": "dist/unom-style.d.ts",
+	"exports": {
+		".": "./dist/index.js",
+		"./easings/easings": "./dist/easings/easings.js",
+		"./package.json": "./package.json",
+		"./static/*": "./static/*"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"test": "vitest",
+		"coverage": "vitest run --coverage"
+	},
+	"publishConfig": {
+		"registry": "https://git.unom.io/api/packages/unom/npm/"
+	},
+	"keywords": [],
+	"author": "enricobuehler",
+	"license": "MIT",
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.13",
+		"@types/node": "^25.2.0",
+		"@vitest/coverage-c8": "^0.33.0",
+		"dotenv": "^17.2.3",
+		"tsdown": "^0.20.1",
+		"tslib": "^2.8.1",
+		"typescript": "^5.9.3",
+		"vitest": "^4.0.18"
+	},
+	"peerDependencies": {
+		"motion": "^12"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://git.unom.io/unom/style"
+	},
+	"bugs": {
+		"url": "https://git.unom.io/unom/style/issues"
+	},
+	"homepage": "https://git.unom.io/unom/style#readme"
+}
