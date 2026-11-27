@@ -1,0 +1,134 @@
+name: build-ios
+
+# Builds the myStream iOS app as an unsigned IPA. Sideload it with Sideloadly,
+# AltStore, or TrollStore (see docs/sideloading.md). The build mirrors the
+# upstream Apple CI (.gitea/workflows/apple.yml) on a GitHub-hosted runner:
+# Rust core into PunktfunkCore.xcframework, then the Punktfunk-iOS scheme.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'punktfunk/clients/apple/**'
+      - 'punktfunk/crates/client/**'
+      - 'punktfunk/crates/core/**'
+      - 'punktfunk/crates/codec/**'
+      - 'punktfunk/l10n/**'
+      - 'punktfunk/scripts/build-xcframework.sh'
+      - 'punktfunk/Cargo.toml'
+      - 'punktfunk/Cargo.lock'
+      - 'punktfunk/rust-toolchain.toml'
+      - '.github/workflows/build-ios.yml'
+  release:
+    types: [published]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      PROJECT: ${{ github.workspace }}/punktfunk/clients/apple/Punktfunk.xcodeproj
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Build the release tag on a release event, main otherwise.
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          fetch-depth: 0
+
+      - name: Pick the newest release Xcode
+        run: |
+          set -eu
+          DEV_DIR=""
+          for app in /Applications/Xcode*.app; do
+            case "$app" in *[Bb]eta*) continue ;; esac
+            DEV_DIR="$app/Contents/Developer"
+          done
+          if [ -z "$DEV_DIR" ]; then
+            DEV_DIR="$(xcode-select -p)"
+          fi
+          echo "DEVELOPER_DIR=$DEV_DIR" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$DEV_DIR" xcodebuild -version
+
+      - name: Install the Rust targets for the Apple builds
+        run: |
+          set -eu
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin \
+            aarch64-apple-ios aarch64-apple-ios-sim
+          rustc --version
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            punktfunk/target
+          key: ios-cargo-${{ runner.os }}-${{ hashFiles('punktfunk/Cargo.lock', 'punktfunk/rust-toolchain.toml') }}
+          restore-keys: ios-cargo-${{ runner.os }}-
+
+      - name: Check cmake for the vendored libopus build
+        run: cmake --version || brew install cmake
+
+      - name: Read the app version from the workspace manifest
+        run: |
+          set -eu
+          VERSION="$(sed -n 's/^version *= *"\(.*\)"/\1/p' punktfunk/Cargo.toml | head -1)"
+          VERSION="${VERSION:-1.0.0}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "app version: $VERSION"
+
+      - name: Build PunktfunkCore.xcframework (macOS + iOS slices)
+        working-directory: punktfunk
+        env:
+          BUILD_IOS: '1'
+        run: bash scripts/build-xcframework.sh
+
+      - name: Build the iOS app unsigned
+        run: |
+          set -eu
+          DERIVED="$RUNNER_TEMP/derived"
+          xcodebuild archive \
+            -project "$PROJECT" -scheme Punktfunk-iOS \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/mystream-ios.xcarchive" \
+            -derivedDataPath "$DERIVED" \
+            -skipMacroValidation -skipPackagePluginValidation \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          APP="$(find "$RUNNER_TEMP/mystream-ios.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Package the unsigned IPA
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          rm -rf Payload "MyStream-iOS-$VERSION.ipa"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "MyStream-iOS-$VERSION.ipa" Payload
+          cp "MyStream-iOS-$VERSION.ipa" "$GITHUB_WORKSPACE/"
+          echo "IPA=$GITHUB_WORKSPACE/MyStream-iOS-$VERSION.ipa" >> "$GITHUB_ENV"
+          ls -la "MyStream-iOS-$VERSION.ipa"
+
+      - name: Upload the IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyStream-iOS-${{ env.VERSION }}
+          path: ${{ env.IPA }}
+          if-no-files-found: error
+
+      - name: Attach the IPA to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" "$IPA" --clobber

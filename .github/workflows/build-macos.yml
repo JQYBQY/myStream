@@ -1,0 +1,156 @@
+name: build-macos
+
+# Builds the myStream macOS app as an ad-hoc signed app archive. The ad-hoc
+# signature strips the managed entitlements (keychain access groups, app
+# groups), so the app launches locally and uses the legacy identity fallback.
+# Unzip, remove the quarantine attribute, and run it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'punktfunk/clients/apple/**'
+      - 'punktfunk/crates/client/**'
+      - 'punktfunk/crates/core/**'
+      - 'punktfunk/crates/codec/**'
+      - 'punktfunk/l10n/**'
+      - 'punktfunk/scripts/build-xcframework.sh'
+      - 'punktfunk/Cargo.toml'
+      - 'punktfunk/Cargo.lock'
+      - 'punktfunk/rust-toolchain.toml'
+      - '.github/workflows/build-macos.yml'
+  release:
+    types: [published]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      PROJECT: ${{ github.workspace }}/punktfunk/clients/apple/Punktfunk.xcodeproj
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          fetch-depth: 0
+
+      - name: Pick the newest release Xcode
+        run: |
+          set -eu
+          DEV_DIR=""
+          for app in /Applications/Xcode*.app; do
+            case "$app" in *[Bb]eta*) continue ;; esac
+            DEV_DIR="$app/Contents/Developer"
+          done
+          if [ -z "$DEV_DIR" ]; then
+            DEV_DIR="$(xcode-select -p)"
+          fi
+          echo "DEVELOPER_DIR=$DEV_DIR" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$DEV_DIR" xcodebuild -version
+
+      - name: Install the Rust targets for the Apple builds
+        run: |
+          set -eu
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          rustc --version
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            punktfunk/target
+          key: macos-cargo-${{ runner.os }}-${{ hashFiles('punktfunk/Cargo.lock', 'punktfunk/rust-toolchain.toml') }}
+          restore-keys: macos-cargo-${{ runner.os }}-
+
+      - name: Check cmake for the vendored libopus build
+        run: cmake --version || brew install cmake
+
+      - name: Read the app version from the workspace manifest
+        run: |
+          set -eu
+          VERSION="$(sed -n 's/^version *= *"\(.*\)"/\1/p' punktfunk/Cargo.toml | head -1)"
+          VERSION="${VERSION:-1.0.0}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "app version: $VERSION"
+
+      - name: Build PunktfunkCore.xcframework (macOS slices)
+        working-directory: punktfunk
+        run: bash scripts/build-xcframework.sh
+
+      - name: Build the macOS app unsigned
+        run: |
+          set -eu
+          DERIVED="$RUNNER_TEMP/derived"
+          xcodebuild archive \
+            -project "$PROJECT" -scheme Punktfunk \
+            -destination 'generic/platform=macOS' \
+            -archivePath "$RUNNER_TEMP/mystream-macos.xcarchive" \
+            -derivedDataPath "$DERIVED" \
+            -skipMacroValidation -skipPackagePluginValidation \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          APP="$(find "$RUNNER_TEMP/mystream-macos.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Ad-hoc sign the app without managed entitlements
+        run: |
+          set -eu
+          ENT="$RUNNER_TEMP/mystream-macos.entitlements"
+          python3 - "$APP" "$ENT" <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1] + "/Contents/Info.plist", "rb") as handle:
+              info = plistlib.load(handle)
+          src = sys.argv[1].rsplit("/", 2)[0]
+          import subprocess
+          # The archive keeps the entitlements in the signature; read the
+          # project file's entitlements through codesign after a bare ad-hoc
+          # sign, then strip the managed keys and re-sign.
+          subprocess.run(["codesign", "--force", "--sign", "-", sys.argv[1]], check=True)
+          data = subprocess.run(
+              ["codesign", "-d", "--entitlements", ":-", sys.argv[1]],
+              capture_output=True, check=True).stdout
+          plist = plistlib.loads(data)
+          for key in ("keychain-access-groups",
+                      "com.apple.security.application-groups"):
+              plist.pop(key, None)
+          with open(sys.argv[2], "wb") as handle:
+              plistlib.dump(plist, handle)
+          PY
+          codesign --force --deep --sign - --entitlements "$ENT" "$APP"
+          codesign --verify --deep --strict "$APP"
+          echo "app signed ad-hoc"
+
+      - name: Package the app zip
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          rm -f "MyStream-macOS-$VERSION.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "MyStream-macOS-$VERSION.zip"
+          cp "MyStream-macOS-$VERSION.zip" "$GITHUB_WORKSPACE/"
+          echo "ZIP=$GITHUB_WORKSPACE/MyStream-macOS-$VERSION.zip" >> "$GITHUB_ENV"
+          ls -la "MyStream-macOS-$VERSION.zip"
+
+      - name: Upload the macOS app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyStream-macOS-${{ env.VERSION }}
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+
+      - name: Attach the app zip to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" "$ZIP" --clobber
