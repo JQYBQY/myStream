@@ -1,0 +1,73 @@
+{
+	"name": "@punktfunk/plugin-rom-manager",
+	"version": "1.3.1",
+	"private": false,
+	"type": "module",
+	"description": "Punktfunk plugin: lists ROMs from local folders and RomM servers, launches them through the host's emulators, and keeps their saves, add-ons and firmware in step — with a console-hosted web UI. The reference plugin built on @punktfunk/plugin-kit.",
+	"license": "MIT OR Apache-2.0",
+	"homepage": "https://git.unom.io/unom/punktfunk-plugin-rom-manager",
+	"repository": {
+		"type": "git",
+		"url": "https://git.unom.io/unom/punktfunk-plugin-rom-manager.git"
+	},
+	"keywords": [
+		"punktfunk",
+		"plugin",
+		"roms",
+		"emulators",
+		"retroarch",
+		"game-streaming"
+	],
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./types/index.d.ts",
+	"bin": {
+		"punktfunk-plugin-rom-manager": "./dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"types"
+	],
+	"publishConfig": {
+		"registry": "https://git.unom.io/api/packages/unom/npm/"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "bun test",
+		"build": "bun build src/index.ts src/cli.ts --target=bun --outdir dist --external effect --external '@punktfunk/*'",
+		"build:ui": "cd ../ui && bun run build",
+		"build:all": "bun run build && bun run build:ui",
+		"dev": "bun src/dev.ts",
+		"prepublishOnly": "bun run build:all"
+	},
+	"dependencies": {
+		"@punktfunk/host": "^0.4.1",
+		"@punktfunk/plugin-kit": "^0.13.1",
+		"effect": "4.0.1"
+	},
+	"devDependencies": {
+		"@rom-manager/contract": "workspace:*",
+		"@types/bun": "^1.3.0",
+		"typescript": "^5.9.3"
+	},
+	"punktfunk": {
+		"schema": 1,
+		"id": "rom-manager",
+		"reads": [
+			"~/.local/share/rom-manager"
+		],
+		"network": true,
+		"exec": {
+			"custom": {
+				"exe": "{exe}",
+				"args": [
+					"{args}"
+				],
+				"params": {
+					"exe": "path",
+					"args": "args"
+				}
+			}
+		}
+	}
+}
