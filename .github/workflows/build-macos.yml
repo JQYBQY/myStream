@@ -56,11 +56,14 @@ jobs:
           echo "DEVELOPER_DIR=$DEV_DIR" >> "$GITHUB_ENV"
           DEVELOPER_DIR="$DEV_DIR" xcodebuild -version
 
-      - name: Install the Rust targets for the Apple builds
+      - name: Install the Rust targets for the pinned toolchain
         run: |
           set -eu
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin
-          rustc --version
+          TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' punktfunk/rust-toolchain.toml | head -1)"
+          echo "pinned toolchain: $TOOLCHAIN"
+          rustup target add --toolchain "$TOOLCHAIN" \
+            aarch64-apple-darwin x86_64-apple-darwin
+          rustup run "$TOOLCHAIN" rustc --version
 
       - name: Cache cargo
         uses: actions/cache@v4
@@ -107,25 +110,20 @@ jobs:
         run: |
           set -eu
           ENT="$RUNNER_TEMP/mystream-macos.entitlements"
-          python3 - "$APP" "$ENT" <<'PY'
+          python3 - "$ENT" <<'PY'
           import plistlib, sys
-          with open(sys.argv[1] + "/Contents/Info.plist", "rb") as handle:
-              info = plistlib.load(handle)
-          src = sys.argv[1].rsplit("/", 2)[0]
-          import subprocess
-          # The archive keeps the entitlements in the signature; read the
-          # project file's entitlements through codesign after a bare ad-hoc
-          # sign, then strip the managed keys and re-sign.
-          subprocess.run(["codesign", "--force", "--sign", "-", sys.argv[1]], check=True)
-          data = subprocess.run(
-              ["codesign", "-d", "--entitlements", ":-", sys.argv[1]],
-              capture_output=True, check=True).stdout
-          plist = plistlib.loads(data)
+          # The project's macOS entitlements with the MANAGED keys stripped: a managed
+          # entitlement (keychain access groups, app groups) needs a provisioning profile
+          # authorizing it, and an ad-hoc signature has none — the process would be SIGKILLed
+          # at spawn. The app falls back to its legacy identity store (the file-keychain path
+          # of ClientIdentityStore), so a launchable app still ships.
+          with open("punktfunk/clients/apple/Config/Punktfunk-macOS.entitlements", "rb") as h:
+              plist = plistlib.load(h)
           for key in ("keychain-access-groups",
                       "com.apple.security.application-groups"):
               plist.pop(key, None)
-          with open(sys.argv[2], "wb") as handle:
-              plistlib.dump(plist, handle)
+          with open(sys.argv[1], "wb") as h:
+              plistlib.dump(plist, h)
           PY
           codesign --force --deep --sign - --entitlements "$ENT" "$APP"
           codesign --verify --deep --strict "$APP"
