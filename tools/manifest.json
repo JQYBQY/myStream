@@ -1,0 +1,280 @@
+{
+  "upstream_org": "unom",
+  "upstream_base": "https://git.unom.io",
+  "components": [
+    {
+      "dir": "app-ui",
+      "repo": "app-ui",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "brand",
+      "repo": "brand",
+      "branch": "master",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/amazon",
+      "repo": "punktfunk-plugin-amazon",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/battlenet",
+      "repo": "punktfunk-plugin-battlenet",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/bottles",
+      "repo": "punktfunk-plugin-bottles",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/desktop",
+      "repo": "punktfunk-plugin-desktop",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/ea",
+      "repo": "punktfunk-plugin-ea",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/epic",
+      "repo": "punktfunk-plugin-epic",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/game-slots",
+      "repo": "punktfunk-plugin-game-slots",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/gog",
+      "repo": "punktfunk-plugin-gog",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/heroic",
+      "repo": "punktfunk-plugin-heroic",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/homeassistant",
+      "repo": "punktfunk-plugin-homeassistant",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/hydra",
+      "repo": "punktfunk-plugin-hydra",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/igdb",
+      "repo": "punktfunk-plugin-igdb",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/index",
+      "repo": "punktfunk-plugin-index",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/itch",
+      "repo": "punktfunk-plugin-itch",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/libretro",
+      "repo": "punktfunk-plugin-libretro",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/lutris",
+      "repo": "punktfunk-plugin-lutris",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/play-history",
+      "repo": "punktfunk-plugin-play-history",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/playnite",
+      "repo": "punktfunk-plugin-playnite",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/rockstar",
+      "repo": "punktfunk-plugin-rockstar",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/rom-manager",
+      "repo": "punktfunk-plugin-rom-manager",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/romm",
+      "repo": "punktfunk-plugin-romm",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/rtss",
+      "repo": "punktfunk-plugin-rtss",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/stats-black-box",
+      "repo": "punktfunk-plugin-stats-black-box",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/steam",
+      "repo": "punktfunk-plugin-steam",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/steamgriddb",
+      "repo": "punktfunk-plugin-steamgriddb",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/ubisoft",
+      "repo": "punktfunk-plugin-ubisoft",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/virtualhere",
+      "repo": "punktfunk-plugin-virtualhere",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/waydroid",
+      "repo": "punktfunk-plugin-waydroid",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/windows-games",
+      "repo": "punktfunk-plugin-windows-games",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "plugins/xbox",
+      "repo": "punktfunk-plugin-xbox",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "punktfunk",
+      "repo": "punktfunk",
+      "branch": "main",
+      "sha": null,
+      "tag": null,
+      "releases": true
+    },
+    {
+      "dir": "punktfunk-seats",
+      "repo": "punktfunk-seats",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "skia-binaries",
+      "repo": "skia-binaries",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "style",
+      "repo": "style",
+      "branch": "master",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "ui",
+      "repo": "ui",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "vite-sitemap-plugin",
+      "repo": "vite-sitemap-plugin",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    },
+    {
+      "dir": "website",
+      "repo": "website",
+      "branch": "main",
+      "sha": null,
+      "tag": null
+    }
+  ]
+}

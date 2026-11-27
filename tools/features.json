@@ -1,0 +1,23 @@
+{
+  "comment": "Feature ownership map. The file globs declare the files a feature owns. After every upstream sync, the engine checks whether upstream commits touched those files. A match opens a review pull request that reverts the feature, so we can compare our code against upstream's code. Fill the globs tightly: a broad glob opens review pull requests for unrelated upstream work.",
+  "features": [
+    {
+      "id": "ios-portrait-zoom-cursor-follow",
+      "title": "Portrait streaming with two-finger zoom and cursor follow",
+      "repo": "punktfunk",
+      "files": []
+    },
+    {
+      "id": "ios-keyboard-input",
+      "title": "iOS keyboard: auto open on remote text fields, swipe typing, paste",
+      "repo": "punktfunk",
+      "files": []
+    },
+    {
+      "id": "macos-swap-cmd-ctrl",
+      "title": "macOS: Input setting that swaps Command and Control",
+      "repo": "punktfunk",
+      "files": []
+    }
+  ]
+}

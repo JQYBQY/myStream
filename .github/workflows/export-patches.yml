@@ -1,0 +1,23 @@
+name: export-patches
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Export per-component patches against upstream snapshots
+        run: python3 tools/mystream_sync.py export-patches --out patches
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mystream-patches
+          path: patches/

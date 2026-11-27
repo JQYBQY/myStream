@@ -1,0 +1,36 @@
+name: sync
+
+on:
+  schedule:
+    # Hourly, offset from the hour to avoid peak queue time.
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Subtree merges and feature reverts need the full history.
+          fetch-depth: 0
+
+      - name: Set the commit identity
+        run: |
+          git config user.name "JQYBQY"
+          git config user.email "JQYBQY@users.noreply.github.com"
+
+      - name: Sync all components from upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/mystream_sync.py sync
