@@ -340,10 +340,11 @@ def ensure_root_commit() -> None:
 def do_export(outdir: str) -> None:
     """Export our changes per component as patch files against upstream.
 
-    For every component the tool finds the newest sync commit that touched
-    the component directory. The diff from that snapshot to HEAD holds only
-    our changes. Anyone can take the upstream repo at that snapshot, apply
-    the patch, and get our features.
+    For every component the patch is the diff between the pinned upstream
+    snapshot's tree and the vendored directory at HEAD. That diff holds only
+    our changes, wherever the feature commits sit in the history relative to
+    the sync commits. Anyone can take the upstream repo at the snapshot named
+    in the .meta.txt sidecar, apply the patch, and get our features.
     """
     manifest = load_manifest()
     os.makedirs(outdir, exist_ok=True)
@@ -353,13 +354,16 @@ def do_export(outdir: str) -> None:
             continue
         directory = component["dir"]
         slug = directory.replace("/", "-")
-        pattern = f"^(sync|vendor)\\({directory}\\):"
-        result = run(["git", "log", "-E", f"--grep={pattern}", "--format=%H",
-                      "-n", "1", "--", directory])
-        base = result.stdout.strip()
-        if not base:
+        # The pinned upstream snapshot's tree must be in this object store: the sync commits
+        # carry the SHIFTED tree only, so the root-layout tree comes from a fresh fetch.
+        run(["git", "fetch", f"{GITEA}/{ORG}/{component['repo']}.git",
+             component["branch"]], check=False)
+        result = run(["git", "diff", "--binary", f"{component['sha']}^{{tree}}",
+                      f"HEAD:{directory}"], check=False)
+        if result.returncode != 0:
+            print(f"skipped {directory}: snapshot {component['sha'][:8]} not resolvable")
             continue
-        diff = run(["git", "diff", f"{base}..HEAD", "--", directory]).stdout
+        diff = result.stdout
         if not diff.strip():
             continue
         path = os.path.join(outdir, f"{slug}.patch")
@@ -368,7 +372,7 @@ def do_export(outdir: str) -> None:
         meta = (
             f"upstream repo: {GITEA}/{ORG}/{component['repo']}.git\n"
             f"upstream branch: {component['branch']}\n"
-            f"base snapshot: {base}\n"
+            f"base snapshot: {component['sha']}\n"
             "apply with: git apply --3way <this file>\n"
         )
         with open(f"{path}.meta.txt", "w", encoding="utf-8") as handle:
@@ -407,10 +411,14 @@ def push_and_release(manifest: dict, changed: list[str], dry_run: bool) -> None:
         print(f"release: mystream-{tag} created")
         patchdir = "/tmp/mystream-patches"
         do_export(patchdir)
-        run(["tar", "-czf", "/tmp/mystream-patches.tar.gz", "-C", patchdir,
-             *(os.listdir(patchdir))])
-        run([GH, "release", "upload", f"mystream-{tag}",
-             "/tmp/mystream-patches.tar.gz"])
+        patches = sorted(os.listdir(patchdir))
+        if patches:
+            archive = "/tmp/mystream-patches.tar.gz"
+            run(["tar", "-czf", archive, "-C", patchdir, *patches])
+            run([GH, "release", "upload", f"mystream-{tag}", archive])
+            print(f"release: attached {len(patches)} patch files")
+        else:
+            print("release: no patches to attach yet")
     if any(directory == "punktfunk" for directory in changed):
         run([GH, "workflow", "run", "build-ios.yml"])
         run([GH, "workflow", "run", "build-macos.yml"])
