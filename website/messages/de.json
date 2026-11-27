@@ -1,0 +1,36 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"site_name": "unom",
+	"site_tagline": "Kreative Webentwicklung aus Rottweil.",
+	"site_description": "Kreative Webentwicklung aus Rottweil",
+
+	"home_title": "unom - Kreative Webentwicklung",
+
+	"projects_heading": "Projekte",
+	"projects_intro": "Eigene Produkte und Marken aus dem Hause unom.",
+
+	"blog_title": "Blog",
+	"blog_meta_description": "Notizen, Gedanken und Tutorials aus der Werkstatt von unom.",
+	"blog_empty": "Noch keine Beiträge.",
+	"blog_all": "Alle Beiträge",
+	"blog_latest_heading": "Aus dem Blog",
+	"blog_back": "Blog",
+
+	"legal_terms": "Nutzungsbedingungen",
+	"legal_fallback": "Diese Seite gibt es noch nicht auf Englisch. Hier steht die deutsche Fassung.",
+
+	"contact_title": "Kontakt",
+	"contact_meta_description": "Schreiben Sie uns eine Nachricht.",
+	"contact_name": "Name (optional)",
+	"contact_email": "E-Mail-Adresse",
+	"contact_message": "Nachricht",
+	"contact_submit": "Senden",
+	"contact_sending": "Wird gesendet …",
+	"contact_privacy": "Wir verarbeiten Ihre Angaben nur, um Ihnen zu antworten. Mehr in der",
+	"contact_privacy_link": "Datenschutzerklärung",
+	"contact_sent": "Danke, Ihre Nachricht ist angekommen. Wir antworten per E-Mail.",
+	"contact_off": "Schreiben Sie uns per E-Mail an",
+	"contact_error_failed": "Ihre Nachricht ist nicht angekommen. Versuchen Sie es in einer Minute noch einmal oder schreiben Sie an enrico.buehler@unom.io.",
+	"contact_error_rejected": "Die Spam-Prüfung hat nicht geklappt. Laden Sie die Seite neu und versuchen Sie es noch einmal, oder schreiben Sie an enrico.buehler@unom.io.",
+	"contact_error_limit": "Von Ihrem Anschluss kamen in der letzten Stunde zu viele Nachrichten. Versuchen Sie es später noch einmal oder schreiben Sie an enrico.buehler@unom.io."
+}

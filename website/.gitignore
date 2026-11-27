@@ -1,0 +1,34 @@
+# build output
+dist/
+.output/
+.nitro/
+.tanstack/
+
+# generated router types
+src/routeTree.gen.ts
+
+# paraglide compiled output
+src/paraglide/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# editor
+.vscode/

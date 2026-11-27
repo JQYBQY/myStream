@@ -1,0 +1,15 @@
+name: unom-website-dev
+services:
+  web:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - CONTACT_SMTP_URL
+      - CONTACT_TURNSTILE_SITE_KEY
+      - CONTACT_TURNSTILE_SECRET_KEY
+      - CONTACT_TO
+      - CONTACT_MAIL_FROM
+    ports:
+      - "3000:3000"

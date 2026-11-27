@@ -1,0 +1,36 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"site_name": "unom",
+	"site_tagline": "Creative web development from Rottweil.",
+	"site_description": "Creative web development from Rottweil",
+
+	"home_title": "unom - Creative web development",
+
+	"projects_heading": "Projects",
+	"projects_intro": "Our own products and brands, built in-house at unom.",
+
+	"blog_title": "Blog",
+	"blog_meta_description": "Notes, thoughts, and tutorials from the unom workshop.",
+	"blog_empty": "No posts yet.",
+	"blog_all": "All posts",
+	"blog_latest_heading": "From the blog",
+	"blog_back": "Blog",
+
+	"legal_terms": "Terms of Service",
+	"legal_fallback": "This page is not available in English yet, so it is shown in German.",
+
+	"contact_title": "Contact",
+	"contact_meta_description": "Send us a message.",
+	"contact_name": "Name (optional)",
+	"contact_email": "Email address",
+	"contact_message": "Message",
+	"contact_submit": "Send",
+	"contact_sending": "Sending …",
+	"contact_privacy": "We only process your details to reply to you. More in the",
+	"contact_privacy_link": "privacy policy",
+	"contact_sent": "Thanks, your message arrived. We'll reply by email.",
+	"contact_off": "Write to us by email at",
+	"contact_error_failed": "Your message didn't go out. Try again in a minute, or write to enrico.buehler@unom.io.",
+	"contact_error_rejected": "The spam check didn't pass. Reload the page and try again, or write to enrico.buehler@unom.io.",
+	"contact_error_limit": "Too many messages came from your connection in the last hour. Try again later, or write to enrico.buehler@unom.io."
+}

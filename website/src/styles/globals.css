@@ -1,0 +1,232 @@
+@import "./timing-functions.css" layer(base);
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Let Tailwind generate the utility classes baked into @unom/ui components. */
+@source "../../node_modules/@unom/ui/dist/**/*.{js,mjs}";
+
+:root {
+  --main: oklch(1 0 0);
+  --secondary: oklch(0.78 0 0);
+
+  /* Brand palette — unom violet. */
+  --brand: oklch(0.5609 0.2483 280.67);
+  --brand-light: oklch(0.7 0.16 282);
+  --highlight: oklch(0.5038 0.2937 285.38);
+
+  /* Dark-violet brand surfaces. */
+  --neutral: oklch(0.155 0.0395 285.68);
+  --neutral-accent: oklch(0.1 0.0395 285.68);
+  --neutral-highlight: oklch(0.22 0.0395 285.68);
+
+  /* Semantic tokens consumed by @unom/ui (see its theme.css contract). */
+  --primary: var(--brand-light);
+  --primary-foreground: var(--neutral);
+  --accent: var(--brand);
+  --accent-foreground: var(--main);
+  --secondary-foreground: var(--main);
+  --background: var(--neutral);
+  --highlight-foreground: var(--neutral);
+  --destructive: var(--error);
+  --input: oklch(1 0 0 / 0.18);
+  --ring: var(--brand-light);
+
+  --success: oklch(91.1% 0.1605 148.89);
+  --error: oklch(67.36% 0.2339 0.92);
+
+  --font-display: "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    Menlo, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono,
+    Bitstream Vera Sans Mono, Courier New, monospace;
+
+  --radius: 0.625rem;
+  /* Floor for nested-card radius (see @unom/ui card.tsx). */
+  --radius-card-min: var(--radius);
+}
+
+@theme inline static {
+  --color-main: var(--main);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-light: var(--brand-light);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-background: var(--background);
+  --color-neutral: var(--neutral);
+  --color-neutral-accent: var(--neutral-accent);
+  --color-neutral-highlight: var(--neutral-highlight);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-error: var(--error);
+
+  --font-display: var(--font-display);
+
+  --radius-button: 9999px;
+  --radius-card: calc(var(--radius) * 2.5);
+  --radius-main: calc(var(--radius) * 2.5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@theme {
+  --spacing-main: 20px;
+  --spacing-card: 1.5rem;
+  --spacing-input-height: 3rem;
+
+  --spacing-section-main-x: 25px;
+  --spacing-section-main-y: 45px;
+
+  --spacing-padding-card: 1.5rem;
+  --spacing-height-header: 100px;
+
+  --container-max-section: 100%;
+}
+
+@variant lg {
+  :root {
+    --container-max-section: 1000px;
+
+    --spacing-height-header: 90px;
+  }
+}
+
+@variant xl {
+  :root {
+    --container-max-section: 1280px;
+
+    --spacing-section-main-x: 100px;
+    --spacing-section-main-y: 80px;
+    --spacing-height-header: 120px;
+  }
+}
+
+@layer base {
+  html {
+    @apply bg-neutral text-main font-sans antialiased;
+    scroll-behavior: smooth;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  body {
+    @apply leading-relaxed;
+  }
+
+  code {
+    @apply font-mono text-sm bg-neutral-accent px-1 py-0.5 rounded-sm;
+  }
+
+  h1 {
+    @apply text-main font-display text-4xl font-bold leading-tight tracking-tight;
+  }
+
+  h2 {
+    @apply text-main text-2xl font-semibold leading-snug tracking-tight;
+  }
+
+  h3 {
+    @apply text-main text-xl font-medium leading-snug;
+  }
+
+  h4 {
+    @apply text-main text-lg font-medium leading-snug;
+  }
+
+  a {
+    @apply underline underline-offset-2 decoration-secondary/40 transition-colors;
+  }
+
+  a:hover {
+    @apply decoration-main text-main;
+  }
+
+  td {
+    @apply px-3 py-1 border;
+  }
+
+  article {
+    & h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+      @apply mt-8;
+    }
+
+    & h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    p,
+    ol,
+    ul {
+      @apply mb-4;
+    }
+  }
+
+  p,
+  li {
+    @apply max-w-[65ch] text-base text-secondary;
+    line-height: 1.65;
+  }
+
+  /* Tight rhythm + ample top-of-section breathing room. Used by Pages
+   * whose blocks render Lexical content (legal, blog post). */
+  .markdown {
+    & h1 {
+      @apply mt-0 mb-6;
+    }
+    & h2 {
+      @apply mt-12 mb-3;
+    }
+    & h3 {
+      @apply mt-8 mb-2;
+    }
+    & h4 {
+      @apply mt-6 mb-2 text-secondary;
+    }
+    & p {
+      @apply mb-4;
+    }
+    & ul {
+      @apply ml-5 list-disc mb-4;
+    }
+    & ol {
+      @apply ml-5 list-decimal mb-4;
+    }
+    & li {
+      @apply mb-1;
+    }
+    & .table-wrap {
+      @apply mb-6 max-w-full overflow-x-auto;
+    }
+    & table {
+      @apply border-collapse text-left;
+    }
+    & th,
+    & td {
+      @apply min-w-36 border border-secondary/20 px-3 py-2 align-top;
+    }
+    & th {
+      @apply font-medium text-main;
+    }
+    & th p,
+    & td p {
+      @apply mb-0 max-w-none text-sm;
+    }
+    /* An anchor jump stops below the fixed header. */
+    & [id] {
+      @apply scroll-mt-height-header;
+    }
+  }
+}

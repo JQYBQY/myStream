@@ -1,0 +1,16 @@
+node_modules
+.output
+.nitro
+.tanstack
+dist
+.git
+.gitea
+.github
+.idea
+.vscode
+.DS_Store
+.env
+.env.*
+*.log
+bun-debug.log*
+README.md
