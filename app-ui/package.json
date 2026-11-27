@@ -1,0 +1,108 @@
+{
+	"name": "@unom/app-ui",
+	"version": "0.4.0",
+	"license": "MIT",
+	"type": "module",
+	"description": "Composite, app-level UI blocks shared across unom/punktfunk apps (web apps, marketing site, docs, plugin UIs). One layer up from @unom/ui, which is primitives only.",
+	"files": [
+		"dist"
+	],
+	"exports": {
+		"./badge": {
+			"types": "./dist/badge/index.d.mts",
+			"default": "./dist/badge/index.mjs"
+		},
+		"./button": {
+			"types": "./dist/button/index.d.mts",
+			"default": "./dist/button/index.mjs"
+		},
+		"./card": {
+			"types": "./dist/card/index.d.mts",
+			"default": "./dist/card/index.mjs"
+		},
+		"./confirm-dialog": {
+			"types": "./dist/confirm-dialog/index.d.mts",
+			"default": "./dist/confirm-dialog/index.mjs"
+		},
+		"./dialog": {
+			"types": "./dist/dialog/index.d.mts",
+			"default": "./dist/dialog/index.mjs"
+		},
+		"./event-feed": {
+			"types": "./dist/event-feed/index.d.mts",
+			"default": "./dist/event-feed/index.mjs"
+		},
+		"./footer": {
+			"types": "./dist/footer/index.d.mts",
+			"default": "./dist/footer/index.mjs"
+		},
+		"./path-list-editor": {
+			"types": "./dist/path-list-editor/index.d.mts",
+			"default": "./dist/path-list-editor/index.mjs"
+		},
+		"./plugin-shell": {
+			"types": "./dist/plugin-shell/index.d.mts",
+			"default": "./dist/plugin-shell/index.mjs"
+		},
+		"./query-state": {
+			"types": "./dist/query-state/index.d.mts",
+			"default": "./dist/query-state/index.mjs"
+		},
+		"./segmented": {
+			"types": "./dist/segmented/index.d.mts",
+			"default": "./dist/segmented/index.mjs"
+		},
+		"./settings": {
+			"types": "./dist/settings/index.d.mts",
+			"default": "./dist/settings/index.mjs"
+		},
+		"./stagger": {
+			"types": "./dist/stagger/index.d.mts",
+			"default": "./dist/stagger/index.mjs"
+		},
+		"./stat-card": {
+			"types": "./dist/stat-card/index.d.mts",
+			"default": "./dist/stat-card/index.mjs"
+		},
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"typecheck": "tsc --noEmit",
+		"check": "biome check .",
+		"storybook": "storybook dev -p 6012",
+		"build-storybook": "storybook build"
+	},
+	"dependencies": {
+		"@icons-pack/react-simple-icons": "^13.15.1"
+	},
+	"peerDependencies": {
+		"@unom/style": "^0.4.4 || ^0.5.0",
+		"@unom/ui": "^0.11.0",
+		"class-variance-authority": "^0.7.1",
+		"lucide-react": "^1.34.0",
+		"motion": "^13.1.1",
+		"react": "^19.0.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.5.11",
+		"@storybook/react-vite": "^10.5.10",
+		"@tailwindcss/vite": "^4.3.3",
+		"@types/react": "^19.2.18",
+		"@unom/style": "^0.5.0",
+		"@unom/ui": "^0.11.0",
+		"@vitejs/plugin-react": "^6.1.0",
+		"class-variance-authority": "^0.7.1",
+		"lucide-react": "^1.34.0",
+		"motion": "^13.1.1",
+		"react": "^19.2.8",
+		"react-dom": "^19.2.8",
+		"storybook": "^10.5.10",
+		"tailwindcss": "^4.3.3",
+		"tsdown": "^0.22.14",
+		"tw-animate-css": "^1.4.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.2.2"
+	}
+}
