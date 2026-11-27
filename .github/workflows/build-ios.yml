@@ -57,12 +57,15 @@ jobs:
           echo "DEVELOPER_DIR=$DEV_DIR" >> "$GITHUB_ENV"
           DEVELOPER_DIR="$DEV_DIR" xcodebuild -version
 
-      - name: Install the Rust targets for the Apple builds
+      - name: Install the Rust targets for the pinned toolchain
         run: |
           set -eu
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin \
+          TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' punktfunk/rust-toolchain.toml | head -1)"
+          echo "pinned toolchain: $TOOLCHAIN"
+          rustup target add --toolchain "$TOOLCHAIN" \
+            aarch64-apple-darwin x86_64-apple-darwin \
             aarch64-apple-ios aarch64-apple-ios-sim
-          rustc --version
+          rustup run "$TOOLCHAIN" rustc --version
 
       - name: Cache cargo
         uses: actions/cache@v4
