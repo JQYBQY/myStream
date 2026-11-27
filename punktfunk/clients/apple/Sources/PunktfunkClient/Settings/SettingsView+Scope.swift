@@ -132,6 +132,22 @@ enum SettingsFields {
         .init(name: "swap_cmd_ctrl", key: DefaultsKey.swapCmdCtrl,
               overlay: \.swapCmdCtrl, effective: \.swapCmdCtrl)
     }
+    static var allowPortraitStreaming: SettingsField<Bool> {
+        .init(name: "allow_portrait_streaming", key: DefaultsKey.allowPortraitStreaming,
+              overlay: \.allowPortraitStreaming, effective: \.allowPortraitStreaming)
+    }
+    static var pinchZoom: SettingsField<Bool> {
+        .init(name: "pinch_zoom", key: DefaultsKey.pinchZoom,
+              overlay: \.pinchZoom, effective: \.pinchZoom)
+    }
+    static var cursorFollow: SettingsField<Bool> {
+        .init(name: "cursor_follow", key: DefaultsKey.cursorFollow,
+              overlay: \.cursorFollow, effective: \.cursorFollow)
+    }
+    static var autoSoftKeyboard: SettingsField<Bool> {
+        .init(name: "auto_soft_keyboard", key: DefaultsKey.autoSoftKeyboard,
+              overlay: \.autoSoftKeyboard, effective: \.autoSoftKeyboard)
+    }
     static var gamepadType: SettingsField<Int> {
         .init(name: "gamepad", key: DefaultsKey.gamepadType,
               overlay: \.gamepadType, effective: \.gamepadType)

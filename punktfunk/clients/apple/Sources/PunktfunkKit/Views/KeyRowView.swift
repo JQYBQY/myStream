@@ -64,6 +64,8 @@ final class KeyRowView: UIInputView, UIInputViewAudioFeedback {
     /// applies.
     var sendKey: ((UInt32, Bool) -> Void)?
     var sendText: ((String) -> Void)?
+    /// myStream: paste the device clipboard into the host.
+    var paste: (() -> Void)?
     /// The player asked for the keyboard to go.
     var hide: (() -> Void)?
 
@@ -120,10 +122,10 @@ final class KeyRowView: UIInputView, UIInputViewAudioFeedback {
             stack.addArrangedSubview(cap)
         }
 
-        // The buttons scroll in one pane; the hide button is pinned beside it in its own, since
-        // an iPhone's keyboard has no key that hides it.
+        // The buttons scroll in one pane; paste and hide are pinned beside it in their own,
+        // since an iPhone's keyboard has no paste key and no key that hides it.
         let strip = pane(holding: scroll, interactive: false)
-        let hidePane = pane(holding: makeHideButton(), interactive: true)
+        let hidePane = pane(holding: makeTailButtons(), interactive: true)
         addSubview(strip)
         addSubview(hidePane)
 
@@ -137,7 +139,7 @@ final class KeyRowView: UIInputView, UIInputViewAudioFeedback {
             hidePane.leadingAnchor.constraint(equalTo: strip.trailingAnchor, constant: 8),
             hidePane.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -8),
             hidePane.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-            hidePane.widthAnchor.constraint(equalToConstant: Self.barHeight),
+            hidePane.widthAnchor.constraint(equalToConstant: Self.barHeight * 2 + 6),
             hidePane.heightAnchor.constraint(equalToConstant: Self.barHeight),
 
             stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 6),
@@ -221,6 +223,27 @@ final class KeyRowView: UIInputView, UIInputViewAudioFeedback {
         })
         button.accessibilityLabel = String(localized: L10n.controlsHideKeyboard)
         return button
+    }
+
+    /// myStream: paste and hide, pinned at the row's tail. Paste sends the device clipboard
+    /// through the stream view's paste path — the same one the system keyboard types on.
+    private func makeTailButtons() -> UIView {
+        var pasteConfig = UIButton.Configuration.plain()
+        pasteConfig.image = UIImage(systemName: "doc.on.clipboard")
+        pasteConfig.preferredSymbolConfigurationForImage =
+            UIImage.SymbolConfiguration(pointSize: 16, weight: .medium)
+        pasteConfig.baseForegroundColor = .label
+        pasteConfig.cornerStyle = .capsule
+        let paste = UIButton(configuration: pasteConfig, primaryAction: UIAction { [weak self] _ in
+            UIDevice.current.playInputClick()
+            self?.paste?()
+        })
+        paste.accessibilityLabel = String(localized: L10n.controlsPaste)
+        let stack = UIStackView(arrangedSubviews: [paste, makeHideButton()])
+        stack.axis = .horizontal
+        stack.spacing = 6
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
     }
 
     // MARK: Faces

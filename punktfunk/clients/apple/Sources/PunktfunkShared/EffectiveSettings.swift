@@ -73,6 +73,10 @@ public struct EffectiveSettings: Equatable, Sendable {
     public var allowVRR = SettingDefault.allowVRR
     public var modifierLayout = SettingDefault.modifierLayout
     public var swapCmdCtrl = SettingDefault.swapCmdCtrl
+    public var allowPortraitStreaming = SettingDefault.allowPortraitStreaming
+    public var pinchZoom = SettingDefault.pinchZoom
+    public var cursorFollow = SettingDefault.cursorFollow
+    public var autoSoftKeyboard = SettingDefault.autoSoftKeyboard
     // Tier G — this device's endpoints and hardware. Session-consumed, so they ride along, but
     // never presetable: a preset is about how a host is streamed, not about which speaker this
     // Mac uses.
@@ -144,6 +148,10 @@ public struct EffectiveSettings: Equatable, Sendable {
         allowVRR = bool(DefaultsKey.allowVRR, allowVRR)
         modifierLayout = str(DefaultsKey.modifierLayout, modifierLayout)
         swapCmdCtrl = bool(DefaultsKey.swapCmdCtrl, swapCmdCtrl)
+        allowPortraitStreaming = bool(DefaultsKey.allowPortraitStreaming, allowPortraitStreaming)
+        pinchZoom = bool(DefaultsKey.pinchZoom, pinchZoom)
+        cursorFollow = bool(DefaultsKey.cursorFollow, cursorFollow)
+        autoSoftKeyboard = bool(DefaultsKey.autoSoftKeyboard, autoSoftKeyboard)
         speakerUID = str(DefaultsKey.speakerUID, speakerUID)
         micUID = str(DefaultsKey.micUID, micUID)
         micChannel = int(DefaultsKey.micChannel, micChannel)
@@ -228,6 +236,10 @@ public struct EffectiveSettings: Equatable, Sendable {
         if let v = overlay.allowVRR { s.allowVRR = v }
         if let v = overlay.modifierLayout { s.modifierLayout = v }
         if let v = overlay.swapCmdCtrl { s.swapCmdCtrl = v }
+        if let v = overlay.allowPortraitStreaming { s.allowPortraitStreaming = v }
+        if let v = overlay.pinchZoom { s.pinchZoom = v }
+        if let v = overlay.cursorFollow { s.cursorFollow = v }
+        if let v = overlay.autoSoftKeyboard { s.autoSoftKeyboard = v }
         return s
     }
 

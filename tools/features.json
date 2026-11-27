@@ -1,23 +1,33 @@
 {
-  "comment": "Feature ownership map. The file globs declare the files a feature owns. After every upstream sync, the engine checks whether upstream commits touched those files. A match opens a review pull request that reverts the feature, so we can compare our code against upstream's code. Fill the globs tightly: a broad glob opens review pull requests for unrelated upstream work.",
+  "comment": "Feature ownership map. The file globs declare the files a feature owns. After every upstream sync, the engine checks whether upstream commits touched those files. A match opens a review pull request that reverts the feature, so we can compare our code against upstream's code. Fill the globs tightly: a broad glob opens review pull requests for unrelated upstream work. Settings-surface files (DefaultsKeys, EffectiveSettings, StreamPreset, SettingsView) are deliberately NOT globbed: upstream churns them routinely and a match there would be noise, while a real upstream implementation of a feature always touches a core file below.",
   "features": [
     {
       "id": "ios-portrait-zoom-cursor-follow",
       "title": "Portrait streaming with two-finger zoom and cursor follow",
       "repo": "punktfunk",
-      "files": []
+      "files": [
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Views/StreamViewIOS.swift",
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Views/LandscapeLock.swift",
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Connection/ConnectOffer.swift"
+      ]
     },
     {
       "id": "ios-keyboard-input",
-      "title": "iOS keyboard: auto open on remote text fields, swipe typing, paste",
+      "title": "iOS keyboard: auto open on tap, paste from the device clipboard",
       "repo": "punktfunk",
-      "files": []
+      "files": [
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Views/StreamViewIOS.swift",
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Views/KeyRowView.swift"
+      ]
     },
     {
       "id": "macos-swap-cmd-ctrl",
       "title": "macOS: Input setting that swaps Command and Control",
       "repo": "punktfunk",
-      "files": []
+      "files": [
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Input/KeyMaps.swift",
+        "punktfunk/clients/apple/Sources/PunktfunkKit/Input/InputCapture.swift"
+      ]
     }
   ]
 }

@@ -1057,6 +1057,21 @@ extension SettingsView {
             }
             quickActionsRow
             shortcutsRow
+            // myStream: the picture-side gestures and orientation. Zoom and follow change how
+            // fingers drive the stream, so they live with the touch settings.
+            described(L10n.applePlayerPinchZoomHint, field: "pinch_zoom") {
+                Toggle(L10n.applePlayerPinchZoom, isOn: scoped(SettingsFields.pinchZoom))
+            }
+            described(L10n.applePlayerCursorFollowHint, field: "cursor_follow") {
+                Toggle(L10n.applePlayerCursorFollow, isOn: scoped(SettingsFields.cursorFollow))
+            }
+            described(L10n.applePlayerAutoKeyboardHint, field: "auto_soft_keyboard") {
+                Toggle(L10n.applePlayerAutoKeyboard, isOn: scoped(SettingsFields.autoSoftKeyboard))
+            }
+            described(L10n.applePlayerAllowPortraitHint, field: "allow_portrait_streaming") {
+                Toggle(L10n.applePlayerAllowPortrait,
+                       isOn: scoped(SettingsFields.allowPortraitStreaming))
+            }
             // Whether a hardware mouse attached to THIS iPad gets locked is a fact about this
             // device's input hardware (tier G), not about how a host is streamed.
             if !inPresetScope, UIDevice.current.userInterfaceIdiom == .pad {

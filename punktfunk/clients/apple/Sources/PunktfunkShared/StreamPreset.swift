@@ -149,6 +149,10 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
     public var allowVRR: Bool?
     public var modifierLayout: String?
     public var swapCmdCtrl: Bool?
+    public var allowPortraitStreaming: Bool?
+    public var pinchZoom: Bool?
+    public var cursorFollow: Bool?
+    public var autoSoftKeyboard: Bool?
     /// Overlay keys a newer build wrote and this one doesn't model — carried through a
     /// load→save round-trip untouched.
     public var extra: [String: JSONValue] = [:]
@@ -202,6 +206,10 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
         case allowVRR = "allow_vrr"
         case modifierLayout = "modifier_layout"
         case swapCmdCtrl = "swap_cmd_ctrl"
+        case allowPortraitStreaming = "allow_portrait_streaming"
+        case pinchZoom = "pinch_zoom"
+        case cursorFollow = "cursor_follow"
+        case autoSoftKeyboard = "auto_soft_keyboard"
     }
 
     public init(from decoder: Decoder) throws {
@@ -248,6 +256,10 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
         allowVRR = bool(.allowVRR)
         modifierLayout = str(.modifierLayout)
         swapCmdCtrl = bool(.swapCmdCtrl)
+        allowPortraitStreaming = bool(.allowPortraitStreaming)
+        pinchZoom = bool(.pinchZoom)
+        cursorFollow = bool(.cursorFollow)
+        autoSoftKeyboard = bool(.autoSoftKeyboard)
         let known = Set(Key.allCases.map(\.rawValue))
         for key in c.allKeys where !known.contains(key.stringValue) {
             extra[key.stringValue] = try c.decode(JSONValue.self, forKey: key)
@@ -298,6 +310,11 @@ public struct SettingsOverlay: Codable, Equatable, Sendable {
         try c.encodeIfPresent(allowVRR, forKey: AnyKey(Key.allowVRR.rawValue))
         try c.encodeIfPresent(modifierLayout, forKey: AnyKey(Key.modifierLayout.rawValue))
         try c.encodeIfPresent(swapCmdCtrl, forKey: AnyKey(Key.swapCmdCtrl.rawValue))
+        try c.encodeIfPresent(allowPortraitStreaming,
+                              forKey: AnyKey(Key.allowPortraitStreaming.rawValue))
+        try c.encodeIfPresent(pinchZoom, forKey: AnyKey(Key.pinchZoom.rawValue))
+        try c.encodeIfPresent(cursorFollow, forKey: AnyKey(Key.cursorFollow.rawValue))
+        try c.encodeIfPresent(autoSoftKeyboard, forKey: AnyKey(Key.autoSoftKeyboard.rawValue))
         let known = Set(Key.allCases.map(\.rawValue))
         for (key, value) in extra where !known.contains(key) {
             try c.encode(value, forKey: AnyKey(key))
@@ -361,6 +378,10 @@ public enum OverlayField {
         case "allow_vrr": overlay.allowVRR = nil
         case "modifier_layout": overlay.modifierLayout = nil
         case "swap_cmd_ctrl": overlay.swapCmdCtrl = nil
+        case "allow_portrait_streaming": overlay.allowPortraitStreaming = nil
+        case "pinch_zoom": overlay.pinchZoom = nil
+        case "cursor_follow": overlay.cursorFollow = nil
+        case "auto_soft_keyboard": overlay.autoSoftKeyboard = nil
         default: return false
         }
         return true
@@ -409,6 +430,10 @@ public enum OverlayField {
         case "allow_vrr": return o.allowVRR != nil
         case "modifier_layout": return o.modifierLayout != nil
         case "swap_cmd_ctrl": return o.swapCmdCtrl != nil
+        case "allow_portrait_streaming": return o.allowPortraitStreaming != nil
+        case "pinch_zoom": return o.pinchZoom != nil
+        case "cursor_follow": return o.cursorFollow != nil
+        case "auto_soft_keyboard": return o.autoSoftKeyboard != nil
         default: return false
         }
     }

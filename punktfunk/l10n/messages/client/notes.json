@@ -602,6 +602,7 @@
 	"controls_toggle_fullscreen_after": "What a chord does on a Mac. {keys} is a key chord. Capture system shortcuts is a setting's name: use its translated label.",
 	"controls_show_keyboard": "What a touch gesture does.",
 	"controls_hide_keyboard": "What a touch gesture does.",
+	"controls_paste": "Button of the keyboard row: paste the device clipboard into the host.",
 	"controls_guide_hold": "Stream controls row: what the guide gesture does on the host's virtual controller.",
 	"controls_release_hold_disconnect": "What a controller chord does: a press releases input, holding it ends the stream.",
 	"controls_hold_disconnect": "What a controller chord does when held.",

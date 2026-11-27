@@ -223,6 +223,24 @@ public enum DefaultsKey {
     /// macOS-only today (a hardware keyboard drives the stream there; iOS soft-key text input
     /// carries no modifiers).
     public static let swapCmdCtrl = "punktfunk.swapCmdCtrl"
+    /// myStream (iPhone): a stream may keep the phone's portrait orientation. On by default:
+    /// the console stays landscape (it is a landscape layout), but the picture letterboxes into
+    /// whatever the phone is held in. Read live by `LandscapeLock` on every rotation answer.
+    public static let allowPortraitStreaming = "punktfunk.allowPortraitStreaming"
+    /// myStream (iPhone/iPad): a two-finger pinch zooms the stream picture (1–4x) and a
+    /// two-finger drag pans the zoomed picture; at 1x the two fingers fall through to the
+    /// trackpad engine as before. On by default. Read per gesture by `StreamLayerUIView`.
+    public static let pinchZoom = "punktfunk.pinchZoom"
+    /// myStream (iPhone/iPad): the picture pans to keep the host cursor in view — OpenParsec's
+    /// cursor-follow. Needs the host's cursor planes (the client then draws the cursor, so the
+    /// cap is advertised at connect when this is on). On by default. Read per cursor state by
+    /// `StreamLayerUIView`.
+    public static let cursorFollow = "punktfunk.cursorFollow"
+    /// myStream (iPhone/iPad): a quick, still tap on the stream raises the soft keyboard, so a
+    /// tap on a remote text field is ready to type or paste. On by default: a text field has no
+    /// host-side signal, so the tap itself is the trigger. A manual dismissal quiets the
+    /// auto-open for a while (`StreamLayerUIView`). Read per tap.
+    public static let autoSoftKeyboard = "punktfunk.autoSoftKeyboard"
     /// Send system chords to the host while input is captured — the cross-client
     /// `inhibit_shortcuts`, ON by default. On the SDL clients it is SDL's keyboard grab (Alt+Tab,
     /// the Windows key); macOS has no such grab from a plain app, so `InputCapture`'s keyDown
@@ -418,6 +436,10 @@ public enum SettingDefault {
     public static let allowVRR = true
     public static let modifierLayout = ModifierLayout.mac.rawValue
     public static let swapCmdCtrl = false
+    public static let allowPortraitStreaming = true
+    public static let pinchZoom = true
+    public static let cursorFollow = true
+    public static let autoSoftKeyboard = true
     public static let speakerUID = ""
     public static let micUID = ""
     public static let micChannel = 0
@@ -465,7 +487,8 @@ public enum SettingDefault {
         DefaultsKey.mouseMode, DefaultsKey.invertScroll, DefaultsKey.overlayActions,
         DefaultsKey.shortcuts,
         DefaultsKey.modifierLayout, DefaultsKey.inhibitShortcuts, DefaultsKey.pointerCapture,
-        DefaultsKey.swapCmdCtrl,
+        DefaultsKey.swapCmdCtrl, DefaultsKey.allowPortraitStreaming,
+        DefaultsKey.pinchZoom, DefaultsKey.cursorFollow, DefaultsKey.autoSoftKeyboard,
         DefaultsKey.touchMode, DefaultsKey.librarySort, DefaultsKey.libraryView,
         DefaultsKey.startIn, DefaultsKey.libraryGroupBy, DefaultsKey.librarySections,
         DefaultsKey.fullscreenWhileStreaming, DefaultsKey.fullscreenAlways,

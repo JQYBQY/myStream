@@ -646,6 +646,10 @@ public final class StreamViewController: StreamViewControllerBase {
         streamView.penEnabled = connection.hostSupportsPen
         streamView.touchPassthroughEnabled = connection.hostSupportsTouch
         streamView.textInputEnabled = connection.hostSupportsText
+        // myStream: the viewport zoom and the cursor-follow read the session's settings.
+        streamView.pinchZoomEnabled = connection.settings.pinchZoom
+        streamView.cursorFollowEnabled = connection.settings.cursorFollow
+        streamView.autoKeyboardEnabled = connection.settings.autoSoftKeyboard
         // The two-finger twist → the quick-action ring, same trust gate as touch.
         streamView.onDial = { [weak self] event in
             guard let self, self.captureEnabled else { return }
@@ -706,6 +710,43 @@ public final class StreamViewController: StreamViewControllerBase {
         }
         streamView.refreshTouchpad()
         #endif
+        // myStream: when the cursor planes came up (the connect advertised the cap under
+        // `cursor_follow`), the pump feeds the follow pan and the local cursor dot.
+        if connection.hostSupportsCursor, connection.settings.cursorFollow {
+            startCursorPump(connection)
+        }
+    }
+
+    // MARK: myStream cursor follow
+
+    /// The cursor pull thread (iOS): latest-wins cursor state at a short timeout, hopped to
+    /// main. Exits when the connection closes or the view dies. macOS's twin lives in
+    /// `StreamView.startCursorPump` and also wears the shape bitmaps; iOS draws the ring dot.
+    private func startCursorPump(_ connection: PunktfunkConnection) {
+        let thread = Thread { [weak self] in
+            while true {
+                do {
+                    var newest: PunktfunkConnection.CursorStateEvent?
+                    if let st = try connection.nextCursorState(timeoutMs: 100) {
+                        newest = st
+                        while let more = try connection.nextCursorState(timeoutMs: 0) {
+                            newest = more // drain — latest wins
+                        }
+                    }
+                    if let st = newest {
+                        DispatchQueue.main.async {
+                            guard let self, self.connection === connection else { return }
+                            self.streamView.noteCursor(st)
+                        }
+                    }
+                } catch {
+                    return // connection closed — the session is over
+                }
+                if self == nil { return }
+            }
+        }
+        thread.name = "mystream-cursor-pump"
+        thread.start()
     }
 
     /// The app, scene, pointer-lock, ring and keyboard notifications a session follows.
@@ -1421,9 +1462,34 @@ extension StreamViewController: UIPointerInteractionDelegate {
 }
 #endif
 
+/// myStream: the local stand-in for the host cursor while the cursor planes carry it — a small
+/// ring that reads on any content. The viewport zoom scales its layer with the picture, so the
+/// owner re-places and counter-scales it on every cursor state and transform change.
+final class StreamCursorDotView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: CGRect(x: 0, y: 0, width: 18, height: 18))
+        isUserInteractionEnabled = false // the fingers belong to the stream
+        layer.cornerRadius = 9
+        layer.backgroundColor = UIColor.white.withAlphaComponent(0.92).cgColor
+        layer.borderColor = UIColor.black.withAlphaComponent(0.65).cgColor
+        layer.borderWidth = 2
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.45
+        layer.shadowRadius = 2
+        layer.shadowOffset = .zero
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not used") }
+}
+
 /// The layer-backed video surface + touch source. Touches are mapped through the
 /// aspect-fit letterbox into host-mode pixels (surface == host mode, so the host-side
 /// rescale is the identity); touches outside the video area are clamped onto its edge.
+/// myStream adds a local viewport zoom on top of the placement: a pinch scales the
+/// picture 1-4x around its start point, a two-finger drag pans it while zoomed, and
+/// `hostPoint` maps every input through the zoom's inverse, so touches land on the
+/// host pixel under the finger at any zoom.
 final class StreamLayerUIView: UIView {
     override class var layerClass: AnyClass { AVSampleBufferDisplayLayer.self }
     #if os(iOS) || os(visionOS)
@@ -1581,6 +1647,43 @@ final class StreamLayerUIView: UIView {
     /// The trackpad pinch under way, nil when none, and the two recognizers that make it.
     private var trackpadPinch: (scale: CGFloat, rotation: CGFloat)?
     private var transformRecognizers: [UIGestureRecognizer] = []
+
+    // MARK: myStream viewport zoom (pinch to zoom, two-finger drag to pan)
+
+    /// The pinch that zooms the picture in place (1-4x), fingers only.
+    private var viewportPinch: UIPinchGestureRecognizer?
+    /// The two-finger drag that pans the zoomed picture.
+    private var viewportPanDrag: UIPanGestureRecognizer?
+    /// The zoom level in flight; 1 is off and the layer transform is the identity.
+    private var viewportZoom: CGFloat = 1
+    /// The offset applied after the zoom, in view points: screen = pan + zoom * content.
+    private var viewportPan: CGPoint = .zero
+    /// A viewport gesture owns the fingers: the touch-mouse engines stand down for them.
+    private var viewportGestureActive = false
+    /// Fingers currently down on the view, any mode: a viewport gesture ends when this drains.
+    private var liveFingerCount = 0
+    /// The pinch's fixed content anchor: the unzoomed view point under its start centroid.
+    private var pinchAnchor: CGPoint?
+    /// The auto-keyboard tap watch: a lone, still, quick finger — a click on the host.
+    private var tapWatch: (point: CGPoint, at: CFTimeInterval)?
+    /// The `keyboard on tap` setting for this session (`auto_soft_keyboard`).
+    var autoKeyboardEnabled = true
+    /// A manual dismissal quiets the auto-open until this media time.
+    private var keyboardAutoSuppressedUntil: CFTimeInterval = 0
+    /// The zoom, pan and centroid the live pinch began with, so it resumes from its own state.
+    private var pinchStart: (zoom: CGFloat, pan: CGPoint, centroid: CGPoint)?
+    /// The pinch-zoom setting for this session (wired at session start, `pinch_zoom`).
+    var pinchZoomEnabled = true
+    /// The picture follows the host cursor (`cursor_follow`); needs the cursor planes.
+    var cursorFollowEnabled = false
+    /// The latest host cursor state: position in host output pixels and whether it shows.
+    private var lastCursor: (x: Double, y: Double, visible: Bool)?
+    /// The local stand-in for the host cursor while the cursor planes carry it.
+    private lazy var cursorDot: StreamCursorDotView = {
+        let dot = StreamCursorDotView()
+        addSubview(dot)
+        return dot
+    }()
     #endif
 
     /// Wire touch ids per active direct UITouch; ids are reused after the touch ends.
@@ -1648,6 +1751,7 @@ final class StreamLayerUIView: UIView {
         frames.refresh(presents: false, taps: false)
         #endif
         fingerRoute = nil
+        resetViewport() // zoom, pan and the cursor dot die with the session
         setSoftKeyboardVisible(false) // a stream that's gone takes its keyboard with it
     }
 
@@ -1697,6 +1801,11 @@ final class StreamLayerUIView: UIView {
     /// The keyboard is coming: build the row from the session's quick actions. The keyboard is
     /// going: release every key the row holds on the host, then drop the row.
     private func summonKeyRow(_ visible: Bool) {
+        // myStream: a dismissal (hide button, ring, swipe, blur) quiets the auto-open for a
+        // while, so a tap right after "not now" does not raise the keyboard again.
+        if !visible, keyboardSummoned {
+            keyboardAutoSuppressedUntil = CACurrentMediaTime() + 10
+        }
         keyboardSummoned = visible
         keyRow?.releaseAll()
         keyRow = nil
@@ -1708,6 +1817,7 @@ final class StreamLayerUIView: UIView {
         row.sendText = { [weak self] text in
             text.unicodeScalars.forEach { self?.onTouchEvent?(.text($0)) }
         }
+        row.paste = { [weak self] in self?.pasteFromDeviceClipboard() }
         row.hide = { [weak self] in self?.setSoftKeyboardVisible(false) }
         keyRow = row
     }
@@ -1793,7 +1903,24 @@ final class StreamLayerUIView: UIView {
             recognizer.cancelsTouchesInView = false
             addGestureRecognizer(recognizer)
         }
-        transformRecognizers = transforms
+        // myStream: pinch to zoom the picture, two-finger drag to pan it while zoomed. The
+        // drag never cancels the view's touches (at 1x the touch-mouse scroll owns the same
+        // fingers untouched; zoomed, the engines stand down in `beginViewportGesture`). The
+        // pinch does cancel: zooming lifts whatever contacts or provisional scroll the
+        // fingers held, which is the intent.
+        let zoomPinch = UIPinchGestureRecognizer(
+            target: self, action: #selector(handleViewportPinch))
+        zoomPinch.delegate = self
+        let zoomPan = UIPanGestureRecognizer(
+            target: self, action: #selector(handleViewportPan))
+        zoomPan.minimumNumberOfTouches = 2
+        zoomPan.maximumNumberOfTouches = 2
+        zoomPan.cancelsTouchesInView = false
+        zoomPan.delegate = self
+        addGestureRecognizer(zoomPinch)
+        addGestureRecognizer(zoomPan)
+        viewportPinch = zoomPinch
+        viewportPanDrag = zoomPan
         #endif
         backgroundColor = .black
     }
@@ -1863,6 +1990,41 @@ final class StreamLayerUIView: UIView {
         #endif
         let mode = fingerMode
         fingerRoute = mode
+        // myStream: count the fingers so a viewport gesture ends when the last one lifts, and
+        // stand the touch-mouse engines down while a pinch or zoom-pan owns them. A cancel
+        // always passes: it is what lifts the contacts or scroll a began pinch interrupted.
+        switch kind {
+        case .down: liveFingerCount += touches.count
+        case .up, .cancel: liveFingerCount = max(0, liveFingerCount - touches.count)
+        case .move: break
+        }
+        // myStream: watch a lone finger for the still, quick tap that may open the keyboard.
+        switch kind {
+        case .down:
+            if liveFingerCount == 1, let t = touches.first {
+                tapWatch = (point: t.location(in: self), at: CACurrentMediaTime())
+            } else {
+                tapWatch = nil
+            }
+        case .move:
+            if let w = tapWatch, let t = touches.first {
+                let p = t.location(in: self)
+                if hypot(p.x - w.point.x, p.y - w.point.y) > 14 { tapWatch = nil }
+            }
+        case .up, .cancel:
+            if let w = tapWatch, let t = touches.first {
+                let p = t.location(in: self)
+                if kind == .up, hypot(p.x - w.point.x, p.y - w.point.y) <= 14,
+                   CACurrentMediaTime() - w.at < 0.35 {
+                    maybeAutoOpenKeyboard()
+                }
+                tapWatch = nil
+            }
+        }
+        if viewportGestureActive, kind != .cancel {
+            if liveFingerCount == 0 { endViewportGesture() }
+            return
+        }
         switch mode {
         case .touch:
             // A cancellation lifts the wire touch like a normal up — the host just sees the
@@ -1890,6 +2052,7 @@ final class StreamLayerUIView: UIView {
             #endif
         }
         if touchIDs.isEmpty, touchMouse.isIdle, mutedMouse.isIdle { fingerRoute = nil }
+        if liveFingerCount == 0, viewportGestureActive { endViewportGesture() }
     }
 
     #if os(iOS)
@@ -1946,6 +2109,15 @@ final class StreamLayerUIView: UIView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         syncTouchpadFrames() // a view leaves nothing down on the host's pad
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // myStream: a size change (rotation, fold, external display) re-clamps the zoomed
+        // picture and re-places the cursor dot against the new placement.
+        guard viewportZoom != 1 || viewportPan != .zero || lastCursor != nil else { return }
+        clampPan()
+        applyViewportTransform()
     }
 
     /// The trackpad's pinch and rotation as one pinch on the host's touchpad, each cumulative
@@ -2155,10 +2327,265 @@ final class StreamLayerUIView: UIView {
             view: (Int((bounds.width * s).rounded()), Int((bounds.height * s).rounded())),
             frame: (Int(hostMode.width), Int(hostMode.height)))
         guard !placement.isEmpty else { return nil }
-        let f = placement.frame(fromView: CGPoint(x: p.x * s, y: p.y * s))
+        #if os(iOS)
+        let u = viewportContentPoint(p)
+        #else
+        let u = p
+        #endif
+        let f = placement.frame(fromView: CGPoint(x: u.x * s, y: u.y * s))
         let x = Int32(f.x.rounded().clamped(to: 0...(hostMode.width - 1)))
         let y = Int32(f.y.rounded().clamped(to: 0...(hostMode.height - 1)))
         return HostPoint(x: x, y: y, w: UInt32(hostMode.width), h: UInt32(hostMode.height))
+    }
+
+    // MARK: myStream viewport zoom + cursor follow
+
+    /// The unzoomed content point a screen point reads as: the inverse of the viewport
+    /// transform (screen = pan + zoom * content). Everything that maps a view point into
+    /// host pixels funnels through `hostPoint`, which calls this first, so zoomed touches
+    /// land on the host pixel under the finger.
+    private func viewportContentPoint(_ p: CGPoint) -> CGPoint {
+        guard viewportZoom != 1 || viewportPan != .zero else { return p }
+        return CGPoint(x: (p.x - viewportPan.x) / viewportZoom,
+                       y: (p.y - viewportPan.y) / viewportZoom)
+    }
+
+    /// The display scale the placement math runs at — the same fallback `hostPoint` uses.
+    private func displayScalePoints() -> CGFloat {
+        traitCollection.displayScale > 0 ? traitCollection.displayScale : UIScreen.main.scale
+    }
+
+    /// The unzoomed picture rect in view points, nil until a mode is negotiated.
+    private func contentRectPoints() -> CGRect? {
+        guard let hostMode = currentHostMode?(), hostMode.width > 0, hostMode.height > 0,
+              bounds.width > 0, bounds.height > 0 else { return nil }
+        let s = displayScalePoints()
+        let placement = VideoFit(name: settings.videoFit).place(
+            view: (Int((bounds.width * s).rounded()), Int((bounds.height * s).rounded())),
+            frame: (Int(hostMode.width), Int(hostMode.height)))
+        guard !placement.isEmpty else { return nil }
+        return CGRect(x: CGFloat(placement.dstX) / s, y: CGFloat(placement.dstY) / s,
+                      width: CGFloat(placement.dstWidth) / s,
+                      height: CGFloat(placement.dstHeight) / s)
+    }
+
+    /// The host cursor's screen point in view points, nil until a mode is negotiated.
+    private func cursorScreenPoint() -> CGPoint? {
+        guard let c = lastCursor, let hostMode = currentHostMode?(),
+              hostMode.width > 0, hostMode.height > 0, bounds.width > 0, bounds.height > 0
+        else { return nil }
+        let s = displayScalePoints()
+        let placement = VideoFit(name: settings.videoFit).place(
+            view: (Int((bounds.width * s).rounded()), Int((bounds.height * s).rounded())),
+            frame: (Int(hostMode.width), Int(hostMode.height)))
+        guard !placement.isEmpty else { return nil }
+        let u = placement.view(fromFrame: CGPoint(x: CGFloat(c.x), y: CGFloat(c.y)))
+        return CGPoint(x: u.x / s * viewportZoom + viewportPan.x,
+                       y: u.y / s * viewportZoom + viewportPan.y)
+    }
+
+    /// A pinch or zoom-pan began: the touch-mouse engines and any wire contacts stand down.
+    /// A pinch cancels the view's touches itself (UIKit delivers the cancels, which lift the
+    /// wire contacts); the engines reset here because no provisional gesture of theirs may
+    /// outlive the fingers it belonged to.
+    private func beginViewportGesture() {
+        guard !viewportGestureActive else { return }
+        viewportGestureActive = true
+        touchMouse.reset()
+        mutedMouse.reset()
+    }
+
+    /// The fingers are gone: the viewport gesture ends and the engines wake up.
+    private func endViewportGesture() {
+        viewportGestureActive = false
+        fingerRoute = nil
+    }
+
+    /// Pinch to zoom, 1-4x, keeping the content point under the gesture's start centroid
+    /// fixed on screen. A pinch that settles near 1x snaps back to the identity.
+    @objc private func handleViewportPinch(_ g: UIPinchGestureRecognizer) {
+        guard pinchZoomEnabled else { return }
+        switch g.state {
+        case .began:
+            beginViewportGesture()
+            let c = g.location(in: self)
+            pinchStart = (zoom: viewportZoom, pan: viewportPan, centroid: c)
+            pinchAnchor = viewportContentPoint(c)
+        case .changed:
+            guard let start = pinchStart, let anchor = pinchAnchor else { return }
+            viewportZoom = (start.zoom * g.scale).clamped(to: 1...4)
+            viewportPan = CGPoint(
+                x: start.centroid.x - viewportZoom * anchor.x,
+                y: start.centroid.y - viewportZoom * anchor.y)
+            clampPan()
+            applyViewportTransform()
+        case .ended, .cancelled, .failed:
+            pinchStart = nil
+            pinchAnchor = nil
+            settleViewportZoom()
+        default:
+            break
+        }
+    }
+
+    /// Two-finger drag pans the zoomed picture. At 1x the clamp pins the offset to zero, so
+    /// the drag is a no-op here and the touch-mouse scroll reads the same fingers as before.
+    @objc private func handleViewportPan(_ g: UIPanGestureRecognizer) {
+        guard pinchZoomEnabled else { return }
+        switch g.state {
+        case .began:
+            if viewportZoom > 1 { beginViewportGesture() }
+        case .changed:
+            guard viewportZoom > 1, viewportGestureActive else { return }
+            let t = g.translation(in: self)
+            g.setTranslation(.zero, in: self)
+            viewportPan = CGPoint(x: viewportPan.x + t.x, y: viewportPan.y + t.y)
+            clampPan()
+            applyViewportTransform()
+        default:
+            break
+        }
+    }
+
+    /// A pinch ended: below ~1.05x snaps back to the identity, otherwise the zoom stays.
+    private func settleViewportZoom() {
+        if viewportZoom < 1.05 {
+            viewportZoom = 1
+            viewportPan = .zero
+            applyViewportTransform(animated: true)
+        } else {
+            clampPan()
+            applyViewportTransform()
+        }
+    }
+
+    /// Keep the picture covering the view: each axis clamps the offset to the range where
+    /// the transformed picture still spans the view, or centers it when it cannot.
+    private func clampPan() {
+        let size = bounds.size
+        guard let r = contentRectPoints(), size.width > 0, size.height > 0 else {
+            viewportPan = .zero
+            return
+        }
+        viewportPan.x = Self.clampPanAxis(
+            viewportPan.x, span: CGFloat(r.width), leading: CGFloat(r.minX),
+            view: size.width, zoom: viewportZoom)
+        viewportPan.y = Self.clampPanAxis(
+            viewportPan.y, span: CGFloat(r.height), leading: CGFloat(r.minY),
+            view: size.height, zoom: viewportZoom)
+        if viewportZoom <= 1, r.width <= size.width, r.height <= size.height {
+            viewportPan = .zero // nothing to pan at 1x unless the picture already overflows
+        }
+    }
+
+    /// One axis of the cover clamp: the transformed span [leading*z + pan, leading*z + span*z]
+    /// must span [0, view]. When the span is too small to cover, center it instead.
+    private static func clampPanAxis(
+        _ pan: CGFloat, span: CGFloat, leading: CGFloat, view: CGFloat, zoom: CGFloat
+    ) -> CGFloat {
+        let low = view - (leading + span) * zoom
+        let high = -leading * zoom
+        if low <= high {
+            return min(max(pan, low), high)
+        }
+        return view / 2 - (leading + span / 2) * zoom
+    }
+
+    /// Write the viewport transform onto the layer (stage 1 and the Metal sublayer scale with
+    /// it) and re-place the cursor dot against it.
+    private func applyViewportTransform(animated: Bool = false) {
+        CATransaction.begin()
+        if animated {
+            CATransaction.setAnimationDuration(0.12)
+            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeOut))
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        var t = CATransform3DMakeTranslation(viewportPan.x, viewportPan.y, 0)
+        t = CATransform3DScale(t, viewportZoom, viewportZoom, 1)
+        layer.transform = t
+        CATransaction.commit()
+        layoutCursorDot()
+    }
+
+    /// Place the cursor dot on the host cursor's screen point, counter-scaled so it stays one
+    /// size at every zoom level. Hidden until a visible cursor state arrives.
+    private func layoutCursorDot() {
+        guard let c = lastCursor, c.visible, let p = cursorScreenPoint() else {
+            cursorDot.isHidden = true
+            return
+        }
+        cursorDot.isHidden = false
+        // The dot sits inside the zoomed layer tree: place it in CONTENT coordinates so the
+        // transform lands it on the cursor, and counter-scale it against the zoom.
+        cursorDot.center = viewportContentPoint(p)
+        cursorDot.transform = CGAffineTransform(scaleX: 1 / viewportZoom, y: 1 / viewportZoom)
+    }
+
+    /// A host cursor state arrived (main thread): pan the picture so the cursor stays inside
+    /// the follow box, then place the dot on the final point.
+    func noteCursor(_ ev: PunktfunkConnection.CursorStateEvent) {
+        lastCursor = (Double(ev.x), Double(ev.y), ev.visible)
+        if cursorFollowEnabled, ev.visible, let p = cursorScreenPoint() {
+            follow(p)
+        }
+        layoutCursorDot()
+    }
+
+    /// Pan the picture the minimum amount that brings `p` back inside the follow box.
+    /// At 1x with a fitted picture the whole frame is visible, so this never pans.
+    private func follow(_ p: CGPoint) {
+        let size = bounds.size
+        guard size.width > 0, size.height > 0 else { return }
+        let box = bounds.insetBy(dx: size.width * 0.2, dy: size.height * 0.2)
+        guard !box.contains(p) else { return }
+        var target = viewportPan
+        if p.x < box.minX { target.x += box.minX - p.x }
+        else if p.x > box.maxX { target.x += box.maxX - p.x }
+        if p.y < box.minY { target.y += box.minY - p.y }
+        else if p.y > box.maxY { target.y += box.maxY - p.y }
+        viewportPan = target
+        clampPan()
+        applyViewportTransform(animated: true)
+    }
+
+    /// myStream: a quick, still tap landed. A remote text field has no host-side signal, so
+    /// the tap itself is the trigger: raise the soft keyboard ready to type or paste. A manual
+    /// dismissal quiets this for a while, so "not now" sticks.
+    private func maybeAutoOpenKeyboard() {
+        #if os(iOS)
+        guard autoKeyboardEnabled, touchTrusted, !keyboardSummoned,
+              CACurrentMediaTime() >= keyboardAutoSuppressedUntil else { return }
+        setSoftKeyboardVisible(true)
+        #endif
+    }
+
+    /// myStream: paste the device clipboard — text, or a small UTF-8 file's contents — into
+    /// the host, through the same path the system keyboard types on (wire text toward a
+    /// text-capable host, US key positions otherwise).
+    func pasteFromDeviceClipboard() {
+        let board = UIPasteboard.general
+        var text = board.string
+        if text == nil, let data = board.data(forPasteboardType: "public.file-url"),
+           let url = URL(dataRepresentation: data, relativeTo: nil),
+           let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let size = attrs[.size] as? Int, size > 0, size <= 262_144,
+           let contents = try? String(contentsOf: url, encoding: .utf8) {
+            text = contents
+        }
+        guard let text, !text.isEmpty else { return }
+        insertText(text)
+    }
+
+    /// Zoom and pan back to the identity, cursor dot hidden — session stop or input reset.
+    func resetViewport() {
+        viewportZoom = 1
+        viewportPan = .zero
+        viewportGestureActive = false
+        pinchStart = nil
+        pinchAnchor = nil
+        lastCursor = nil
+        applyViewportTransform()
     }
 
     /// UIKit's button mask → the wire's GameStream button number.
@@ -2323,7 +2750,8 @@ extension StreamLayerUIView: UIGestureRecognizerDelegate {
     /// The Pencil's hover recognizer takes every event. The pinch and rotation recognizers see
     /// the trackpad's transform events alone (iPadOS 13.4+), and only toward a touchpad host.
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
-        g is UIHoverGestureRecognizer || (frames.touchpad.presents && event.type == .transform)
+        if g === viewportPinch || g === viewportPanDrag { return event.type == .touches }
+        return g is UIHoverGestureRecognizer || (frames.touchpad.presents && event.type == .transform)
     }
 
     /// Pinch, rotation and the Pencil's hover run beside every other recognizer on the view.

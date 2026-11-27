@@ -68,7 +68,15 @@ public struct ConnectOffer: Equatable, Sendable {
         if av1() { videoCodecs |= PunktfunkConnection.codecAV1 }
         if pyroWave { videoCodecs |= PunktfunkConnection.codecPyroWave }
         let desktopMouse = (MouseInputMode(rawValue: effective.mouseMode) ?? .capture) == .desktop
+        // myStream (iOS): with `picture follows the pointer` on, the client draws the cursor and
+        // pans the picture after it, so it asks for the cursor planes — a host that answers
+        // HOST_CAP_CURSOR stops compositing the pointer and forwards shape/state instead.
+        // macOS keeps the desktop-mouse gate; tvOS/visionOS draw nothing.
+        #if os(iOS)
+        let presentCaps: UInt8 = effective.cursorFollow ? PunktfunkConnection.clientCapCursor : 0
+        #else
         let presentCaps: UInt8 = mac && desktopMouse ? PunktfunkConnection.clientCapCursor : 0
+        #endif
         let (audioRateHz, audioBits) = effective.audioFormatChoice.wire
         return ConnectOffer(
             width: mode.width, height: mode.height, hz: mode.hz,
