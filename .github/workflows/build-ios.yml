@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 120
     env:
       PROJECT: ${{ github.workspace }}/punktfunk/clients/apple/Punktfunk.xcodeproj
