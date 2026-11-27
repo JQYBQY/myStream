@@ -2014,7 +2014,8 @@ final class StreamLayerUIView: UIView {
         case .up, .cancel:
             if let w = tapWatch, let t = touches.first {
                 let p = t.location(in: self)
-                if kind == .up, hypot(p.x - w.point.x, p.y - w.point.y) <= 14,
+                // In the touch model the tap is the game's, not a click on a text field.
+                if kind == .up, mode != .touch, hypot(p.x - w.point.x, p.y - w.point.y) <= 14,
                    CACurrentMediaTime() - w.at < 0.35 {
                     maybeAutoOpenKeyboard()
                 }
