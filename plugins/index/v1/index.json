@@ -1,0 +1,795 @@
+{
+  "schema": 1,
+  "name": "unom official",
+  "generated": "2026-11-01T12:15:07Z",
+  "plugins": [
+    {
+      "id": "amazon",
+      "pkg": "@punktfunk/plugin-amazon",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Amazon Games",
+      "description": "Adds your installed Amazon Games titles to the host game library as a provider, launched back through the Amazon Games app. Reads the app's own install database in your profile; allow its folder once when the console asks.",
+      "icon": "package",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-amazon",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.1",
+      "integrity": "sha512-DSS+JGjcuNfevF5NaV/GcMOkYGrd/UuEiCCanhC01+QOq2BWlMKLdM66reiM4DcdTROQgSxlhDS0wNK0/kY4Zg==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\Amazon Games\\Library",
+          "C:\\Users\\*\\AppData\\Local\\Amazon Games\\App\\Amazon Games.exe"
+        ]
+      }
+    },
+    {
+      "id": "battlenet",
+      "pkg": "@punktfunk/plugin-battlenet",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Battle.net",
+      "description": "Adds your installed Battle.net games to the host game library as a provider, launched through the Battle.net client, which must already be running. Reads the agent's product database; no network access.",
+      "icon": "flame",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-battlenet",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.1",
+      "integrity": "sha512-5YZrS2ufieAheCK6DFz/gsHb/5khcbPG2V4sgTGWH9gIHN5nCOKiMaLGPw7TihcQ5IiVlRORt5jDxH9z1Trggg==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\ProgramData\\Battle.net\\Agent\\product.db",
+          "C:\\Program Files (x86)\\Battle.net\\Battle.net.exe"
+        ]
+      }
+    },
+    {
+      "id": "bottles",
+      "pkg": "@punktfunk/plugin-bottles",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Bottles",
+      "description": "Adds the programs you added to each Bottle to the host game library, launched through bottles-cli. Reads each bottle's bottle.yml; no network access.",
+      "icon": "flask-conical",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-bottles",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.3.0",
+      "integrity": "sha512-aauBlE/HPfP10AgqjrCjREMrd4W05kF2Nw7pD5i/YAxsnzo+RMEe4VOiPot6l8HvQcuAwy8FcsCI0/UULLuXNw==",
+      "verification": {
+        "reviewedAt": "2026-10-16"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "linux"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/home/*/.local/share/bottles/bottles",
+          "/home/*/.var/app/com.usebottles.bottles/data/bottles/bottles"
+        ]
+      }
+    },
+    {
+      "id": "desktop",
+      "pkg": "@punktfunk/plugin-desktop",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Desktop entries",
+      "description": "Adds every application-menu entry in the Game category, Flatpak included, that no other source already lists. Reads .desktop files; no network access.",
+      "icon": "app-window",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-desktop",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.2",
+      "integrity": "sha512-eqbRH/6ukfUXRTYJGXmWQdG8hM7t68YTBIQbeQlBokrQNKSz0fAz8NqiRpnUjqg+HfecgS/BtZhqqV3iScMdhg==",
+      "verification": {
+        "reviewedAt": "2026-10-16"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "linux"
+      ],
+      "categories": [
+        "library"
+      ]
+    },
+    {
+      "id": "ea",
+      "pkg": "@punktfunk/plugin-ea",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "EA app",
+      "description": "Adds the games the EA app installed, launched through the EA app. Reads each game's installerdata.xml under EA Games in Program Files, in the folder each game's registry key names and in any folder you add; no network access.",
+      "icon": "shopping-bag",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-ea",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.1",
+      "integrity": "sha512-1FK2Wt8MKLqhDnTFrHyUlq+leCCNuxXt8du1w8TwW3YdWKK0Ut6KoOPChJT7lTDOGFZ1I1z/jRvm2FOAATGlTg==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\Program Files\\EA Games",
+          "C:\\Program Files (x86)\\EA Games",
+          "HKLM\\SOFTWARE\\Electronic Arts\\EA Desktop"
+        ]
+      }
+    },
+    {
+      "id": "epic",
+      "pkg": "@punktfunk/plugin-epic",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Epic Games Store",
+      "description": "Adds your installed Epic Games Store titles to the host game library as a provider, with their cover art.",
+      "icon": "store",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-epic",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.8",
+      "integrity": "sha512-5jdVd9jQSGkBOZGzNt9gy/1AmmUerFFfsCXs6AXehxZ+SHG7BOWwCH4IKpdTRMR0O29uSfoa/tqAzcA5BusWjw==",
+      "verification": {
+        "reviewedAt": "2026-11-23"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\ProgramData\\Epic\\EpicGamesLauncher\\Data\\Manifests"
+        ],
+        "macos": [
+          "/Users/*/Library/Application Support/Epic/EpicGamesLauncher/Data/Manifests"
+        ]
+      }
+    },
+    {
+      "id": "game-slots",
+      "pkg": "@punktfunk/plugin-game-slots",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Game slots",
+      "description": "Keeps a copy of a game's config or save files for each device that streams it, and per settings preset if asked, and puts that copy in place before the game starts. Touches only the folders you add on the game's page; no network access.",
+      "icon": "folder-sync",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-game-slots",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.2",
+      "integrity": "sha512-F663I6ROmmY49ErL+foH7ehW33Ai1LqauNn2wiPn9r0GSC8zSC1Ck2vlwBI9cULRIFzjv4gyS2vngGs+vCvLng==",
+      "verification": {
+        "reviewedAt": "2026-11-24"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "tools"
+      ]
+    },
+    {
+      "id": "gamedb",
+      "pkg": "@sopis/plugin-gamedb",
+      "registry": "https://registry.npmjs.org/",
+      "title": "GameDB",
+      "description": "Cover, hero, description, developer, release year and genres from LizardByte GameDB, a static IGDB mirror. Matches exact names only; Wrong game? searches by name. No account or key needed.",
+      "icon": "image",
+      "author": "sopis",
+      "homepage": "https://github.com/50P15/punktfunk-plugin-gamedb",
+      "license": "MIT OR Apache-2.0",
+      "version": "1.0.1",
+      "integrity": "sha512-nYMjke/vJm7LsxZUVkeQN8Wa2jY6C66iKQDeqEV0UzhWbaHZgRbvCKXV0oLVvxF6gX1BJaGhNtzPFVmKaQ8haA==",
+      "verification": {
+        "reviewedAt": "2026-11-20"
+      },
+      "minHost": "0.47.0",
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "categories": [
+        "metadata"
+      ]
+    },
+    {
+      "id": "gog",
+      "pkg": "@punktfunk/plugin-gog",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "GOG",
+      "description": "Adds your installed GOG games to the host game library as a provider. GOG launches each game's executable directly — Galaxy is never involved.",
+      "icon": "disc-3",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-gog",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.10",
+      "integrity": "sha512-yKtwg3hH13mJRrHPavw3oek2GZKKVVyv+xMD+p+RsV5Xx3q63WWxCQ82zeSV3s9zIz8tg4GcwCqHjO86pbyeRA==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "HKLM\\SOFTWARE\\WOW6432Node\\GOG.com\\Games"
+        ]
+      }
+    },
+    {
+      "id": "heroic",
+      "pkg": "@punktfunk/plugin-heroic",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Heroic Games Launcher",
+      "description": "Adds your installed Heroic Games Launcher titles (Epic, GOG, Amazon) to the host game library as a provider, with their cover art. Includes tiles that open Heroic's console mode and its window.",
+      "icon": "swords",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-heroic",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.3.4",
+      "integrity": "sha512-9A06uoXB0CYvkuNwo6rGNM6EVn7lQUo4OgbQzU9Ys64Dlto0Gn2SGs78+gymprTFbgZSIFZUXkHh5go89xjSPw==",
+      "verification": {
+        "reviewedAt": "2026-11-23"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/home/*/.config/heroic",
+          "/home/*/.var/app/com.heroicgameslauncher.hgl/config/heroic"
+        ],
+        "macos": [
+          "/Users/*/Library/Application Support/heroic"
+        ]
+      }
+    },
+    {
+      "id": "hydra",
+      "pkg": "@punktfunk/plugin-hydra",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Hydra Launcher",
+      "description": "Adds the games in your Hydra Launcher library that are installed or downloading, started through Hydra. Hydra's downloads show in the host's Downloads list, and a launch waits for one to finish. Reads Hydra's own database; no network access.",
+      "icon": "download",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-hydra",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.2",
+      "integrity": "sha512-yP19r3QQwOkY7pLHFXqmZ9VgrNIYddu1ZUUHXoga+D5VOpuSl2v/DttBPzuzvGN0chNcTZRCiS597Otaen4ubw==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/home/*/.config/hydralauncher/hydra-db",
+          "/home/*/snap/hydralauncher/current/.config/hydralauncher/hydra-db"
+        ],
+        "windows": [
+          "C:\\Users\\*\\AppData\\Roaming\\hydralauncher\\hydra-db"
+        ]
+      }
+    },
+    {
+      "id": "igdb",
+      "pkg": "@punktfunk/plugin-igdb",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "IGDB",
+      "description": "Description, developer, publisher, release year, genres and local player count from IGDB for every game in the library, plus a cover and a hero. Matches by Steam, GOG or Epic id, then by title. Needs a free Twitch client ID and secret.",
+      "icon": "book-open",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-igdb",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.1",
+      "integrity": "sha512-ymuH7bWhEZ1jBd4KcvjZkzTDrytS3HtRxsiT0ZoCktF0A+Rgr4QEdLhTLLz+ZnM1473X3I1BtGTgdLl2l5Op0Q==",
+      "verification": {
+        "reviewedAt": "2026-09-30"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "metadata"
+      ]
+    },
+    {
+      "id": "itch",
+      "pkg": "@punktfunk/plugin-itch",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "itch.io",
+      "description": "Adds the games installed by the itch app to the host game library with their itch.io covers, launched directly. Reads butler's database; covers load from itch's CDN.",
+      "icon": "cat",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-itch",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.3.2",
+      "integrity": "sha512-8WrufE2mq3hqA0YgbKBh3QyQqIOSKZ0pPHmTEYG8NFIkTTqag64qGW99CAK9EqZXkzmZ02/6yMviwLOYYNG5qg==",
+      "verification": {
+        "reviewedAt": "2026-11-23"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/home/*/.config/itch/db/butler.db",
+          "/home/*/.var/app/io.itch.itch/config/itch/db/butler.db"
+        ],
+        "windows": [
+          "C:\\Users\\*\\AppData\\Roaming\\itch\\db\\butler.db"
+        ],
+        "macos": [
+          "/Users/*/Library/Application Support/itch/db/butler.db"
+        ]
+      }
+    },
+    {
+      "id": "libretro",
+      "pkg": "@punktfunk/plugin-libretro",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Libretro",
+      "description": "Box art from libretro-thumbnails and developer, publisher, genres, year and players from libretro-database for ROM Manager's games, matched by their exact No-Intro names. No key needed.",
+      "icon": "gamepad-2",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-libretro",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.1",
+      "integrity": "sha512-RZ7HNEiivabVktnjzg7bEgVYYARqgOdTGDNsNMSJVapSi7AUKbdlIngZsEwvg0OMAjIyYxo9NXPQCTTBr24UkQ==",
+      "verification": {
+        "reviewedAt": "2026-09-30"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "metadata"
+      ]
+    },
+    {
+      "id": "lutris",
+      "pkg": "@punktfunk/plugin-lutris",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Lutris",
+      "description": "Adds your installed Lutris games to the host game library as a provider, with their cover art, and ends the streaming session when you quit the game. Includes a tile that opens Lutris itself.",
+      "icon": "joystick",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-lutris",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.3",
+      "integrity": "sha512-TpOWaK1ggI12/Cqi1Ru9zd/1HnbwTGyNuTFW+TEQBOfC9OjolXiM9+H92cbrdNKwe2dYwAI5pdkJufjXSjXOnA==",
+      "verification": {
+        "reviewedAt": "2026-10-16"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "linux"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/home/*/.local/share/lutris/pga.db",
+          "/home/*/.var/app/net.lutris.Lutris/data/lutris/pga.db"
+        ]
+      }
+    },
+    {
+      "id": "play-history",
+      "pkg": "@punktfunk/plugin-play-history",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Play history",
+      "description": "Records how long each game runs and on which device, and shows the total, the last play and each device's share on the game's page. The history stays on the host; no network access.",
+      "icon": "history",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-play-history",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.1",
+      "integrity": "sha512-M6Hfc5C3/dldqOhvLV5gbk+Fi3jzmOKpI5AaShFitR1Wk7PqPvtsEO85wnLGID1PHR+bkxpz5d+QpZURaJg6rQ==",
+      "verification": {
+        "reviewedAt": "2026-09-30"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "tools"
+      ]
+    },
+    {
+      "id": "playnite",
+      "pkg": "@punktfunk/plugin-playnite",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Playnite",
+      "description": "Bridges your Playnite library on Windows into the host game library, keeping installed games, metadata, and launch commands in sync as a library provider. Includes a console-hosted web UI for filters and cover art.",
+      "icon": "library-big",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-playnite",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.4.10",
+      "integrity": "sha512-TRV+VZ8mk0LlMPkk1qHvhrzQ6lhLPrWqc9/Z4q6pCuO4sQ61hvacFnp8DGivOOydmeiFrBKM3ypfjgDWKAXyhQ==",
+      "verification": {
+        "reviewedAt": "2026-10-11"
+      },
+      "minHost": "0.25.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\Users\\*\\AppData\\Roaming\\Playnite"
+        ]
+      }
+    },
+    {
+      "id": "rockstar",
+      "pkg": "@punktfunk/plugin-rockstar",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Rockstar Games",
+      "description": "Adds the games the Rockstar Games Launcher installed, launched through the launcher. Reads the uninstall entries the launcher writes in the registry; no network access.",
+      "icon": "star",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-rockstar",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.1",
+      "integrity": "sha512-mLV1jVG26zLppn2kmhVhbdrdsPcR8QYGB+DfTN2Rl7zFY31iTUah5AdzM6eY8vi2ZIj8YfI97NgNYXVxmXOeFg==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\Program Files\\Rockstar Games\\Launcher\\Launcher.exe"
+        ]
+      }
+    },
+    {
+      "id": "rom-manager",
+      "pkg": "@punktfunk/plugin-rom-manager",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "ROM Manager",
+      "description": "Lists ROM folders and RomM servers and launches each game in the host's emulator for its system. Keeps saves, memory cards, updates, DLC and firmware in step with RomM, and signs in to RomM with a code. Web UI with what needs you, games, systems and sources.",
+      "icon": "gamepad-2",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-rom-manager",
+      "license": "MIT OR Apache-2.0",
+      "version": "1.3.1",
+      "integrity": "sha512-cWaHErI9QIya/W0zxGrFDH0m07ykUhOSUXTNSXSoponqVvVHb9XeJaf6pJgeHY3yJVkgih/5QcXk2AYvVHkUnA==",
+      "verification": {
+        "reviewedAt": "2026-11-26"
+      },
+      "minHost": "0.44.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "library"
+      ]
+    },
+    {
+      "id": "rtss",
+      "pkg": "@punktfunk/plugin-rtss",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "RTSS Frame Cap",
+      "description": "Caps the game at the client's refresh rate through RivaTuner Statistics Server for the length of a stream, then puts your own limit back. Needs RTSS, which you install yourself, and a one-time folder permission; the homepage has the command.",
+      "icon": "gauge",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-rtss",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.3",
+      "integrity": "sha512-vtsSWy4LphhymHm8MdKTdXAfo/UY/HECESuGW0+QYdcnx6UTrDkUbczK9FsWLSmnBa/QzwknLhkCYDVDsVZpaw==",
+      "verification": {
+        "reviewedAt": "2026-10-08"
+      },
+      "minHost": "0.26.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "tools"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\Program Files (x86)\\RivaTuner Statistics Server\\RTSS.exe"
+        ]
+      }
+    },
+    {
+      "id": "stats-black-box",
+      "pkg": "@punktfunk/plugin-stats-black-box",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Stats black box",
+      "description": "Records the host's streaming stats during every stream and keeps its newest twenty recordings under Performance, so a session that stuttered can be looked at afterwards. Never touches a recording you made yourself; no network access.",
+      "icon": "activity",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-stats-black-box",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.1",
+      "integrity": "sha512-8dIeXkd62nBQJ8N55fqp1pTIrchVne7/W3QnL2rsHsXkko0dXwIPKb6nn3cquiqH3ZpqiB3yE+LHrl4dDdDfAw==",
+      "verification": {
+        "reviewedAt": "2026-09-30"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "tools"
+      ]
+    },
+    {
+      "id": "steam",
+      "pkg": "@punktfunk/plugin-steam",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Steam",
+      "description": "Adds your installed Steam games and non-Steam shortcuts to the host game library as a provider, with their art. Includes tiles that open Big Picture or the desktop client.",
+      "icon": "library",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-steam",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.3.6",
+      "integrity": "sha512-FtZjTSvmplBWuJCPjwysY5r7tm4UcgabrWu4zQpbwsfE6na3z/CueqFG9buFyoG/+zLfR60rDsTLE/5fqz1z1A==",
+      "verification": {
+        "reviewedAt": "2026-11-23"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/home/*/.local/share/Steam",
+          "/home/*/.steam/steam",
+          "/home/*/.var/app/com.valvesoftware.Steam/.local/share/Steam"
+        ],
+        "windows": [
+          "C:\\Program Files (x86)\\Steam\\steamapps",
+          "HKLM\\SOFTWARE\\WOW6432Node\\Valve\\Steam"
+        ],
+        "macos": [
+          "/Users/*/Library/Application Support/Steam"
+        ]
+      }
+    },
+    {
+      "id": "steamgriddb",
+      "pkg": "@punktfunk/plugin-steamgriddb",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "SteamGridDB",
+      "description": "Covers, heroes and logos from SteamGridDB for every game in the library, whichever plugin lists it. Fills what a game is missing, or replaces its art when you choose. Needs a free SteamGridDB API key.",
+      "icon": "image",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-steamgriddb",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.3",
+      "integrity": "sha512-QdSjfMM9ZH4hf+iiZZ+M4eN4v5GEQk7IBYL3hybCMPCIKUqED9PyvOatE5l6qlpPAKtUv4bVZA3fpsuAEvFhMQ==",
+      "verification": {
+        "reviewedAt": "2026-11-26"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "categories": [
+        "metadata"
+      ]
+    },
+    {
+      "id": "ubisoft",
+      "pkg": "@punktfunk/plugin-ubisoft",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Ubisoft Connect",
+      "description": "Adds your installed Ubisoft Connect games to the host game library as a provider, launched back through Ubisoft Connect. Reads the launcher's install registry; covers load from Ubisoft's CDN.",
+      "icon": "castle",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-ubisoft",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.2",
+      "integrity": "sha512-y36RBQpPEoFTrCMwqw5EMGYbhJMCvERf88LQfs/uG1Q6a150+d1IdgeZ4xWOT7K5QyEBWAv/NbGRcLYmytThNw==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher",
+          "HKLM\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher"
+        ]
+      }
+    },
+    {
+      "id": "virtualhere",
+      "pkg": "@punktfunk/plugin-virtualhere",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "VirtualHere",
+      "description": "Hands a physical USB device on your couch machine — wheel, HOTAS, pad — to the host for the length of a session, then gives it back. Drives a VirtualHere USB client you install and licence yourself; nothing from VirtualHere is bundled.",
+      "icon": "usb",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-virtualhere",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.2.0",
+      "integrity": "sha512-Fikt1Gqihu7sQtNgo9kt94piyNXSRBiJ8wOcS6Tt5RyEezpa+axQ8V8pcjZRIL5S5085gEN78vClYx+a5mFrqw==",
+      "verification": {
+        "reviewedAt": "2026-09-16"
+      },
+      "minHost": "0.15.0",
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "categories": [
+        "tools"
+      ]
+    },
+    {
+      "id": "waydroid",
+      "pkg": "@punktfunk/plugin-waydroid",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Waydroid",
+      "description": "Adds the Android apps installed in Waydroid, launched through the menu entries Waydroid writes. Leaves out Android's own system apps. Reads those entries and their icons; no network access.",
+      "icon": "smartphone",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-waydroid",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.1",
+      "integrity": "sha512-+56SHUwzkj/UNrZxv1QyaZNwoebtXQtZ/nVGTX160p1lMtcDN1gfuoxpVwEJ2B/qDvrJizhdp32yaAD9rPjP4Q==",
+      "verification": {
+        "reviewedAt": "2026-09-30"
+      },
+      "minHost": "0.40.0",
+      "platforms": [
+        "linux"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "linux": [
+          "/var/lib/waydroid"
+        ]
+      }
+    },
+    {
+      "id": "windows-games",
+      "pkg": "@punktfunk/plugin-windows-games",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Windows games",
+      "description": "Adds every game Windows recognised through Game Bar that no launcher lists: standalone installs, portable folders, DRM-free downloads. Reads Game Bar's list and the Uninstall registry; no network access.",
+      "icon": "layout-grid",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-windows-games",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.4",
+      "integrity": "sha512-eJxogIsAuYyL4QA5mqBj+Y0KfAfFvTH9MYw5T43Hyf0v+ZbV8IXUxJZiCEY6xNOSNoS3p7Kk/7bLppVEymiJuw==",
+      "verification": {
+        "reviewedAt": "2026-10-16"
+      },
+      "minHost": "0.41.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ]
+    },
+    {
+      "id": "xbox",
+      "pkg": "@punktfunk/plugin-xbox",
+      "registry": "https://git.unom.io/api/packages/unom/npm/",
+      "title": "Xbox / Game Pass",
+      "description": "Adds the titles the Xbox app installed, Game Pass and older UWP-era ones alike, to the host game library as a provider, launched back through the Xbox app. Reads each game's own MicrosoftGame.config or AppxManifest.xml, found through the Gaming Services package list.",
+      "icon": "gamepad",
+      "author": "unom",
+      "homepage": "https://git.unom.io/unom/punktfunk-plugin-xbox",
+      "license": "MIT OR Apache-2.0",
+      "version": "0.1.12",
+      "integrity": "sha512-XSvGzOcNbOq0DmMJZ+ssTYuUFJPLn0j9EhdwQw7tJ5w2v2D0KkhGHxY3x4d1Zar3+bMdZqEupGjNNYQQp73GTQ==",
+      "verification": {
+        "reviewedAt": "2026-11-01"
+      },
+      "minHost": "0.39.0",
+      "platforms": [
+        "windows"
+      ],
+      "categories": [
+        "library"
+      ],
+      "detect": {
+        "windows": [
+          "C:\\XboxGames",
+          "HKLM\\SOFTWARE\\Microsoft\\GamingServices\\PackageRepository\\Package"
+        ]
+      }
+    }
+  ],
+  "security": []
+}
