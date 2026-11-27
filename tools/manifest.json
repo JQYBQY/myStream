@@ -84,13 +84,14 @@
       "repo": "punktfunk-plugin-homeassistant",
       "branch": "main",
       "sha": null,
-      "tag": null
+      "tag": null,
+      "empty": true
     },
     {
       "dir": "plugins/hydra",
       "repo": "punktfunk-plugin-hydra",
       "branch": "main",
-      "sha": null,
+      "sha": "d537e40e11ea99c23f02cba049cbaf46d52b1908",
       "tag": null
     },
     {
